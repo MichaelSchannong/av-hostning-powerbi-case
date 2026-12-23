@@ -1,0 +1,33 @@
+/// Afdelinger. Bruges af finansposter, finansbudget og sagsposter.
+table Dim_Afdeling_guld
+	lineageTag: f949fa4b-d0c3-4464-b464-a33a5c717c94
+
+	/// Kode for afdelingen.
+	column AfdelingKode
+		dataType: string
+		lineageTag: 678f8f15-ebe9-4480-bba3-604025fecf83
+		summarizeBy: none
+		sourceColumn: AfdelingKode
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Navn på afdelingen.
+	column Afdeling
+		dataType: string
+		lineageTag: a4c1fcd0-2d19-4a87-b3d8-62ac370b3db2
+		summarizeBy: none
+		sourceColumn: Afdeling
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Afdeling_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Dim_Afdeling_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"AfdelingKode", type text}, {"Afdeling", type text}}, "da")
+				in
+				  #"Ændret kolonnetype"
+

@@ -1,0 +1,43 @@
+/// Kreditorer (leverandører) med kreditornummer og navn. Bruges af kreditorposter.
+table Dim_Kreditor_guld
+	lineageTag: 52fe72ad-d080-4e47-a002-db1909f1434e
+
+	/// Kreditornummer.
+	column KreditorNr
+		dataType: string
+		lineageTag: 8ffe2e55-a4a1-4e62-b36d-a67e45c22226
+		summarizeBy: none
+		sourceColumn: KreditorNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kreditorens navn.
+	column Kreditornavn
+		dataType: string
+		lineageTag: ef8cfe6d-a6b7-4204-a7ce-6a7a9b9b3818
+		summarizeBy: none
+		sourceColumn: Kreditornavn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kreditorens by.
+	column By
+		dataType: string
+		lineageTag: aadabc28-4673-4a6c-a403-e1cb03d2df62
+		summarizeBy: none
+		sourceColumn: By
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Kreditor_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Dim_Kreditor_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"KreditorNr", type text}, {"Kreditornavn", type text}, {"By", type text}, {"Land", type text}, {"CVR", Int64.Type}, {"Kreditorgruppe", type text}, {"Betalingsbetingelse", type text}, {"Leverandørtype", type text}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Land", "CVR", "Kreditorgruppe", "Betalingsbetingelse", "Leverandørtype"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+

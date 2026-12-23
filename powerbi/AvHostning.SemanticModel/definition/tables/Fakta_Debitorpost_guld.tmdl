@@ -1,0 +1,141 @@
+/// Debitorposter (kundefakturaer) med beløb, forfald og restbeløb pr. kunde og dato.
+table Fakta_Debitorpost_guld
+	lineageTag: 2a70499f-6615-494e-a540-8d551711512d
+
+	column Løbenr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 51c59da1-6834-4e04-8ac9-2d443df86701
+		summarizeBy: sum
+		sourceColumn: Løbenr
+
+		annotation SummarizationSetBy = Automatic
+
+	column DatoKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 980ac184-2378-4ef8-a675-25f3adef498b
+		summarizeBy: none
+		sourceColumn: DatoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Forfaldsdato som datonøgle (yyyymmdd).
+	column ForfaldsDatoKey
+		dataType: int64
+		formatString: 0
+		lineageTag: d8890cf6-326c-45cc-8345-1e820e503245
+		summarizeBy: count
+		sourceColumn: ForfaldsDatoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Forfaldsdato som Excel-serienummer.
+	column Forfaldsdato
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b401f7c-ff0f-449e-a4d9-d5a4ee1e1368
+		summarizeBy: sum
+		sourceColumn: Forfaldsdato
+
+		annotation SummarizationSetBy = Automatic
+
+	column KundeNr
+		dataType: string
+		isHidden
+		lineageTag: d009ec86-86f9-4097-9489-d878dc60db02
+		summarizeBy: none
+		sourceColumn: KundeNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type af bilag, fx faktura eller kreditnota.
+	column Bilagstype
+		dataType: string
+		lineageTag: 50c306a8-6df3-4f42-af1b-ea2dcdd6fb0c
+		summarizeBy: none
+		sourceColumn: Bilagstype
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Bilagsnummer for debitorposten.
+	column Bilagsnr
+		dataType: string
+		lineageTag: cc0d776a-b3c8-4566-b332-5bd0a20e3162
+		summarizeBy: none
+		sourceColumn: Bilagsnr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beskrivelse af debitorposten.
+	column Beskrivelse
+		dataType: string
+		lineageTag: f38a80e4-f7e0-4c70-ab25-5020abe5fcb1
+		summarizeBy: none
+		sourceColumn: Beskrivelse
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Resterende ubetalt beløb.
+	column Restbeløb
+		dataType: int64
+		formatString: 0
+		lineageTag: 259a8979-3a80-44c9-8362-607b36796837
+		summarizeBy: sum
+		sourceColumn: Restbeløb
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Angiver, om debitorposten er åben.
+	column Åben
+		dataType: string
+		lineageTag: 6699e41a-d771-4dc2-9647-5c61b2135603
+		summarizeBy: none
+		sourceColumn: Åben
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Antal dage til betaling (forfald minus bogføringsdato).
+	column Dage_til_betaling
+		dataType: int64
+		formatString: 0
+		lineageTag: ce7e5dd5-54d4-4920-a968-053417e34644
+		summarizeBy: sum
+		sourceColumn: Dage_til_betaling
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: posten er åben, men restbeløbet er nul.
+	column DQ_ÅbenMenRestNul
+		dataType: string
+		lineageTag: 3f5d60e8-470f-4f9f-b408-3d1fd84a4a95
+		summarizeBy: none
+		sourceColumn: DQ_ÅbenMenRestNul
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: posten er lukket, men har et restbeløb.
+	column DQ_LukketMenRest
+		dataType: string
+		lineageTag: a80d0098-f88a-4cf9-adde-c5eeafe9f565
+		summarizeBy: none
+		sourceColumn: DQ_LukketMenRest
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fakta_Debitorpost_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Fakta_Debitorpost_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"Løbenr", Int64.Type}, {"DatoKey", Int64.Type}, {"Bogføringsdato", Int64.Type}, {"ForfaldsDatoKey", Int64.Type}, {"Forfaldsdato", Int64.Type}, {"KundeNr", type text}, {"Bilagstype", type text}, {"Bilagsnr", type text}, {"Beskrivelse", type text}, {"Beløb_inkl_moms", type number}, {"Oprindeligt_beløb", type number}, {"Restbeløb", Int64.Type}, {"Åben", type text}, {"Lukket_den", Int64.Type}, {"Dage_til_betaling", Int64.Type}, {"Dage_over_forfald", Int64.Type}, {"DQ_ÅbenMenRestNul", type text}, {"DQ_LukketMenRest", type text}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Bogføringsdato", "Beløb_inkl_moms", "Oprindeligt_beløb", "Lukket_den", "Dage_over_forfald"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+
+	annotation PBI_ResultType = Table
+

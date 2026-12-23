@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "4b97807c6dc24a6e57e8",
+  "position": {
+    "x": 1604.8068669527897,
+    "y": 10.300429184549357,
+    "z": 32,
+    "height": 61.802575107296136,
+    "width": 278.11158798283265,
+    "tabOrder": 32
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "FC Sandsynlighed over budget"
+                }
+              },
+              "queryRef": "_Measures.FC Sandsynlighed over budget",
+              "nativeQueryRef": "FC Sandsynlighed over budget"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,60 @@
+/// Rækker i den direkte pengestrømsopgørelse (side 5). Beløb regnes af målet PS Beløb.
+table 'PS Direkte'
+	lineageTag: bc045134-f941-498b-b7af-863b425bcecd
+
+	column Sort
+		dataType: int64
+		isHidden
+		lineageTag: 35a55ba0-d49f-4041-bc4f-7b16b3efcadd
+		summarizeBy: none
+		sourceColumn: [Sort]
+
+	column Nøgle
+		dataType: string
+		isHidden
+		lineageTag: beac64df-93fc-4bd9-a8e7-4d48c6e72b61
+		summarizeBy: none
+		sourceColumn: [Nøgle]
+
+	/// Navn på rækken i den direkte pengestrømsopgørelse.
+	column Linje
+		dataType: string
+		lineageTag: 27e8e031-32be-4b25-878c-2aa35f75df2d
+		summarizeBy: none
+		sourceColumn: [Linje]
+		sortByColumn: Sort
+
+	column Kind
+		dataType: int64
+		isHidden
+		lineageTag: 9fddc223-4182-458e-8e17-83860330a255
+		summarizeBy: none
+		sourceColumn: [Kind]
+
+	partition 'PS Direkte' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Sort", INTEGER, "Nøgle", STRING, "Linje", STRING, "Kind", INTEGER,
+				    {
+				        { 10, "A.000", "Driftsaktivitet", 0 },
+				        { 20, "A.010", "    Indbetalinger fra kunder", 1 },
+				        { 30, "A.011", "    Udbetalinger til leverandører (ekskl. anlæg)", 1 },
+				        { 40, "A.012", "    Løn, pension og personaleomkostninger", 1 },
+				        { 50, "A.013", "    Moms", 1 },
+				        { 60, "A.014", "    Selskabsskat", 1 },
+				        { 70, "A.015", "    Renter og bankgebyrer", 1 },
+				        { 80, "A.020", "    Øvrige driftsbetalinger", 1 },
+				        { 90, "A.999", "Pengestrøm fra driftsaktivitet", 2 },
+				        { 100, "B.000", "Investeringsaktivitet", 0 },
+				        { 110, "B.030", "    Køb af anlægsaktiver", 1 },
+				        { 120, "B.999", "Pengestrøm fra investeringsaktivitet", 2 },
+				        { 130, "C.000", "Finansieringsaktivitet", 0 },
+				        { 140, "C.040", "    Selskabskapital", 1 },
+				        { 150, "C.041", "    Bankgæld", 1 },
+				        { 160, "C.042", "    Udbytte og øvrige egenkapitalbevægelser", 1 },
+				        { 170, "C.999", "Pengestrøm fra finansieringsaktivitet", 2 },
+				        { 180, "Z.000", "Periodens pengestrøm", 3 }
+				    }
+				)
+

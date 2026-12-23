@@ -1,0 +1,100 @@
+/// Ressourcer (medarbejdere) med stilling og ansættelsesdata. Bruges af sagsposter og sagsplaner.
+table Dim_Ressource_guld
+	lineageTag: 7b848dc6-e1e8-4e74-a91b-9ebb0c80834a
+
+	/// Ressourcenummer (medarbejder).
+	column RessourceNr
+		dataType: string
+		lineageTag: 83b06007-df6d-4f7d-b5ca-28f2172049e8
+		summarizeBy: none
+		sourceColumn: RessourceNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Medarbejderens navn.
+	column Navn
+		dataType: string
+		lineageTag: 37f67870-53a0-4ee6-852c-bca28e707d67
+		summarizeBy: none
+		sourceColumn: Navn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Medarbejderens afdeling.
+	column Afdeling
+		dataType: string
+		lineageTag: eff93927-6851-4636-abdb-9f28d6d49453
+		summarizeBy: none
+		sourceColumn: Afdeling
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Medarbejderens stilling. Bruges til at slå op i prislisten.
+	column Stilling
+		dataType: string
+		lineageTag: 87fbd966-7a7f-416b-b0a6-ee26a09211db
+		summarizeBy: none
+		sourceColumn: Stilling
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Dato for ansættelse, som Excel-serienummer.
+	column Ansættelsesdato
+		dataType: int64
+		formatString: 0
+		lineageTag: 85380146-9c20-45ff-8723-c0fecd36875f
+		summarizeBy: sum
+		sourceColumn: Ansættelsesdato
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Dato for fratrædelse, som Excel-serienummer. Blank, hvis medarbejderen stadig er ansæt.
+	column Fratrædelsesdato
+		dataType: int64
+		formatString: 0
+		lineageTag: 06f2d905-204f-4669-849f-7acc91c278ad
+		summarizeBy: sum
+		sourceColumn: Fratrædelsesdato
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Medarbejderens status.
+	column Status
+		dataType: string
+		lineageTag: 99972b74-0c3e-4db3-ab98-7eecc0686d59
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Timepris fra medarbejderens stamdata.
+	column Timepris_stamdata
+		dataType: int64
+		formatString: 0
+		lineageTag: 043bf50e-d61b-4877-aa4f-8376c6eb732c
+		summarizeBy: sum
+		sourceColumn: Timepris_stamdata
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Angiver, om posten er en rigtig medarbejder (ikke vikar eller oprettet dummy).
+	column ErRigtigMedarbejder
+		dataType: string
+		lineageTag: efaf1b54-4346-4add-9e3a-db035e1654e7
+		summarizeBy: none
+		sourceColumn: ErRigtigMedarbejder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Ressource_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Dim_Ressource_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"RessourceNr", type text}, {"Navn", type text}, {"Ressourcegruppe", type text}, {"Afdeling", type text}, {"MedarbejderNr", type text}, {"Stilling", type text}, {"Ansættelsesdato", Int64.Type}, {"Fratrædelsesdato", Int64.Type}, {"Status", type text}, {"Kostpris_stamdata", Int64.Type}, {"Timepris_stamdata", Int64.Type}, {"ErRigtigMedarbejder", type text}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Ressourcegruppe", "MedarbejderNr", "Kostpris_stamdata"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+

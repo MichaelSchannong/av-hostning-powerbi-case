@@ -1,0 +1,32 @@
+/// Forfaldsgrupper til kreditorernes forfaldsprofil (side 7).
+table 'Kreditor forfald'
+	lineageTag: d8ddeb79-8a94-4eb2-bda8-06c6f4a45467
+
+	column Bk
+		dataType: int64
+		isHidden
+		lineageTag: 4a634631-354b-43bb-b2a2-98f018095643
+		summarizeBy: none
+		sourceColumn: [Bk]
+
+	/// Forfaldsgruppe for kreditorernes forfald.
+	column Forfald
+		dataType: string
+		lineageTag: 29ad7e4b-eeae-4c57-b8e6-17ae2b3d3a65
+		summarizeBy: none
+		sourceColumn: [Forfald]
+		sortByColumn: Bk
+
+	partition 'Kreditor forfald' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Bk", INTEGER, "Forfald", STRING,
+				    {
+				        { 0, "Forfaldet" },
+				        { 1, "Forfalder inden 30 dage" },
+				        { 2, "Forfalder om 31–60 dage" },
+				        { 3, "Forfalder om mere end 60 dage" }
+				    }
+				)
+

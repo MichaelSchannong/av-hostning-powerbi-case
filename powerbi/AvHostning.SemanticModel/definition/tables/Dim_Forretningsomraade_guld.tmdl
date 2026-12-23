@@ -1,0 +1,33 @@
+/// Forretningsområder. Bruges af finansposter, finansbudget og sagsposter.
+table Dim_Forretningsomraade_guld
+	lineageTag: 8f2ee295-afb3-4e52-ad47-45a5ab125960
+
+	/// Kode for forretningsområdet.
+	column ForretningsomraadeKode
+		dataType: string
+		lineageTag: abcc50e4-a5d9-481c-b8ed-03f8eb0984a7
+		summarizeBy: none
+		sourceColumn: ForretningsomraadeKode
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Navn på forretningsområdet.
+	column Forretningsområde
+		dataType: string
+		lineageTag: 188d4cb3-8926-4dbe-9a9c-d7f323720f7f
+		summarizeBy: none
+		sourceColumn: Forretningsområde
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Forretningsomraade_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Dim_Forretningsomraade_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"ForretningsomraadeKode", type text}, {"Forretningsområde", type text}}, "da")
+				in
+				  #"Ændret kolonnetype"
+

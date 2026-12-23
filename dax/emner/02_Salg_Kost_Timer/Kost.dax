@@ -1,0 +1,30 @@
+// ============================================================
+// Emne   : Kost
+// Mappe  : 02_Salg_Kost_Timer
+// Tabel  : Fakta_Sagspost_guld  (visningsmappe i modellen: "Kost")
+// Kontrol: Kost 24.854.445 = ressourcer 8.763.045 + finanskonto 16.091.400
+// Bemærk : Kostbeløb findes på Posttype "Forbrug" i to varianter: Type = "Ressource" (løn/timer)
+//          og Type = "Finanskonto" (materialer, underleverandører m.m.).
+// ============================================================
+
+// Mål: Kost
+// Format: #,0
+// Beskrivelse: Samlet kostbeløb på sagsposter (finanskonto og ressourcer).
+Kost =
+    SUM ( 'Fakta_Sagspost_guld'[Kostbeløb] )
+
+
+// Mål: Kost ressourcer
+// Format: #,0
+// Bygger på: [Kost]
+// Beskrivelse: Kost for ressourceposter (løn/timer).
+Kost ressourcer =
+    CALCULATE ( [Kost], 'Fakta_Sagspost_guld'[Type] = "Ressource" )
+
+
+// Mål: Kost finanskonto
+// Format: #,0
+// Bygger på: [Kost]
+// Beskrivelse: Kost for poster bogført på finanskonto (materialer, underleverandører m.m.).
+Kost finanskonto =
+    CALCULATE ( [Kost], 'Fakta_Sagspost_guld'[Type] = "Finanskonto" )

@@ -1,0 +1,99 @@
+// ============================================================
+// Emne   : Faktisk vs. budget (finansregnskab)
+// Mappe  : 03_Budget
+// Tabel  : Fakta_Finanspost_guld  (visningsmappe i modellen: "Budget")
+// Kilder : Fakta_Finanspost_guld (faktisk) · Fakta_Finansbudget_guld (budget) · Dim_Konto_guld
+//
+// VIGTIGT – tre ting der styrer alle målingerne:
+//  1. ULTIMOPOSTER (ErUltimopost = "Ja", 99 stk.) er årsafslutninger, der nulstiller resultatkontiene
+//     i afsluttede år. De skal ALTID fraregnes, ellers ser 2023-2025 ud som nul.
+//  2. FORTEGN er vendt (-SUM): omsætning/overskud = positivt, omkostning = negativt.
+//     Positiv afvigelse = bedre end budget. (Finansposter er debet minus kredit.)
+//  3. BUDGET findes kun for Regnskab = "Resultatopgørelse", og 2026-budgettet er et helt år,
+//     mens bogføringen stopper 30-09-2026. Brug "… til dato"-målingerne for 2026.
+//
+// Kontrol (Faktisk / Budget / Afvigelse):
+//   2023   2.758.710 / 1.843.500 / +915.210
+//   2024   3.671.951 / 1.222.136 / +2.449.815
+//   2025   1.353.068 /   340.500 / +1.012.568
+//   2026   3.596.666 / budget til dato 835.500 / afvigelse til dato +2.761.166
+// ============================================================
+
+// Mål: Faktisk resultat
+// Format: #,0
+// Beskrivelse: Bogført resultat på resultatkonti, uden ultimoposter. Fortegn vendt.
+Faktisk resultat =
+    -CALCULATE (
+        SUM ( 'Fakta_Finanspost_guld'[Beløb] ),
+        'Fakta_Finanspost_guld'[ErUltimopost] <> "Ja",
+        'Dim_Konto_guld'[Regnskab] = "Resultatopgørelse"
+    )
+
+
+// Mål: Budget resultat
+// Format: #,0
+// Beskrivelse: Budgetteret resultat på resultatkonti. Fortegn vendt.
+Budget resultat =
+    -CALCULATE (
+        SUM ( 'Fakta_Finansbudget_guld'[Beløb] ),
+        'Dim_Konto_guld'[Regnskab] = "Resultatopgørelse"
+    )
+
+
+// Mål: Budgetafvigelse
+// Format: #,0
+// Bygger på: [Faktisk resultat], [Budget resultat]
+// Beskrivelse: Faktisk minus budget for hele den valgte periode. Positiv = bedre end budget.
+Budgetafvigelse =
+    [Faktisk resultat] - [Budget resultat]
+
+
+// Mål: Budgetafvigelse %
+// Format: 0.0%
+// Bygger på: [Budgetafvigelse], [Budget resultat]
+// Beskrivelse: Budgetafvigelse som andel af budgettets absolutte værdi.
+// Forbehold: På totalresultatet er budgettet lille → store procenter. Brug linjeniveau (Dim_Konto[Rapportlinje]).
+Budgetafvigelse % =
+    DIVIDE ( [Budgetafvigelse], ABS ( [Budget resultat] ) )
+
+
+// Mål: Sidste bogføringsdato
+// Format: 0
+// Beskrivelse: Seneste DatoKey (ÅÅÅÅMMDD) med almindelig bogføring, uden ultimoposter.
+// Bemærk: ALL på Dim_Dato_guld, så svaret er det samme uanset valgt periode. Nu: 20260930.
+Sidste bogføringsdato =
+    CALCULATE (
+        MAX ( 'Fakta_Finanspost_guld'[DatoKey] ),
+        'Fakta_Finanspost_guld'[ErUltimopost] <> "Ja",
+        ALL ( 'Dim_Dato_guld' )
+    )
+
+
+// Mål: Budget til dato
+// Format: #,0
+// Bygger på: [Budget resultat], [Sidste bogføringsdato]
+// Beskrivelse: Budget til og med seneste bogføringsdato, så et igangværende år sammenlignes retfærdigt.
+// Bemærk: Budgettet er flad fordelt pr. måned, så "til dato" er en simpel månedsopsummering.
+Budget til dato =
+    VAR _Sidste = [Sidste bogføringsdato]
+    RETURN
+        CALCULATE (
+            [Budget resultat],
+            KEEPFILTERS ( 'Dim_Dato_guld'[DatoKey] <= _Sidste )
+        )
+
+
+// Mål: Afvigelse til dato
+// Format: #,0
+// Bygger på: [Faktisk resultat], [Budget til dato]
+// Beskrivelse: Faktisk minus budget til dato. Positiv = bedre end budget.
+Afvigelse til dato =
+    [Faktisk resultat] - [Budget til dato]
+
+
+// Mål: Afvigelse til dato %
+// Format: 0.0%
+// Bygger på: [Afvigelse til dato], [Budget til dato]
+// Beskrivelse: Afvigelse til dato som andel af budget til dato.
+Afvigelse til dato % =
+    DIVIDE ( [Afvigelse til dato], ABS ( [Budget til dato] ) )

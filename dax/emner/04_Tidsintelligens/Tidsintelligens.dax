@@ -1,0 +1,71 @@
+// ============================================================
+// Emne   : Tidsintelligens (skabeloner)
+// Mappe  : 04_Tidsintelligens
+// Status : TESTET mod modellen (20-11-2026), men IKKE oprettet som målinger endnu.
+//          Eksemplerne bruger [Salg]. Byt [Salg] ud med en hvilken som helst anden måling
+//          (fx [Kost], [Antal timer], [Faktisk resultat]) for at få samme mønster på den.
+// Kræver : Kalender er markeret som datotabel, og alle datofunktioner bruger Kalender[Dato].
+// Hjemtabel: Fakta_Sagspost_guld  ·  Visningsmappe: "Tid"
+//
+// Testresultat (Salg, 2025-12 → 2026-02 som stikprøve):
+//   Salg YTD 2025-12 = 9.060.000 (= hele 2025) · Rullende 12 mdr 2025-12 = 9.060.000
+//   Salg sidste år for 2026-01 = 682.000 (= jan 2025)
+// ============================================================
+
+// Hjælp: DATESYTD kan tage et årsafslutningsdato-argument, hvis regnskabsåret ikke er kalenderåret.
+// Regnskabsåret er her kalenderåret (31/12).
+
+// --- Perioden til dato -------------------------------------------------------
+// Format: #,0
+Salg YTD =
+    CALCULATE ( [Salg], DATESYTD ( 'Kalender'[Dato] ) )
+
+Salg QTD =
+    CALCULATE ( [Salg], DATESQTD ( 'Kalender'[Dato] ) )
+
+Salg MTD =
+    CALCULATE ( [Salg], DATESMTD ( 'Kalender'[Dato] ) )
+
+
+// --- Sammenligning med tidligere perioder ------------------------------------
+Salg sidste år =
+    CALCULATE ( [Salg], SAMEPERIODLASTYEAR ( 'Kalender'[Dato] ) )
+
+Salg YTD sidste år =
+    CALCULATE ( [Salg YTD], SAMEPERIODLASTYEAR ( 'Kalender'[Dato] ) )
+
+Salg forrige måned =
+    CALCULATE ( [Salg], PREVIOUSMONTH ( 'Kalender'[Dato] ) )
+
+// Format: #,0
+Salg ændring vs. sidste år =
+    [Salg] - [Salg sidste år]
+
+// Format: 0.0%
+// Forbehold: BLANK når sidste år er 0 eller tom (undgår division med nul).
+Salg ændring % vs. sidste år =
+    DIVIDE ( [Salg ændring vs. sidste år], [Salg sidste år] )
+
+
+// --- Rullende periode ---------------------------------------------------------
+// Sidste 12 måneder op til sidste dato i den valgte periode.
+Salg rullende 12 mdr =
+    CALCULATE (
+        [Salg],
+        DATESINPERIOD ( 'Kalender'[Dato], MAX ( 'Kalender'[Dato] ), -12, MONTH )
+    )
+
+
+// --- Til budgetsammenligning (se også 03_Budget) -----------------------------
+// Faktisk resultat YTD = CALCULATE ( [Faktisk resultat], DATESYTD ( 'Kalender'[Dato] ) )
+// Budget YTD           = CALCULATE ( [Budget resultat],  DATESYTD ( 'Kalender'[Dato] ) )
+
+
+// ------------------------------------------------------------
+// Forbehold
+// ------------------------------------------------------------
+// * Kalenderen løber til 31-12-2026, så fremtidige måneder (okt-dec 2026) viser 0 / uændret YTD.
+//   Hvis det generer i visuals: pak målingen ind i
+//     IF ( MAX ( 'Kalender'[DatoKey] ) <= [Sidste bogføringsdato], <udtryk> )
+//   ([Sidste bogføringsdato] ligger i 03_Budget).
+// * Tidsfunktioner virker kun på felter fra Kalender. Brug ikke Dim_Dato_guld som akse sammen med dem.

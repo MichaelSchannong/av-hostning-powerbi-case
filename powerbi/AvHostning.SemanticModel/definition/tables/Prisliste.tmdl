@@ -1,0 +1,29 @@
+/// Årets salgspris pr. time pr. stilling, aflæst af de bogførte sagsposter (v2.4: timer faktureres til årets prisliste). Bruges til realisering.
+table Prisliste
+	lineageTag: 570bb59a-5124-4348-9e39-486729d009fe
+
+	/// År, som prislisten gælder for.
+	column År
+		lineageTag: 3e8d1a87-805e-4dd3-9d03-f44d2c2e6d63
+		isNameInferred
+		sourceColumn: [År]
+
+	/// Stilling, som timeprisen gælder for.
+	column Stilling
+		lineageTag: e3709b83-10c2-438a-ac48-787b2697ac7d
+		isNameInferred
+		sourceColumn: [Stilling]
+
+	/// Salgspris pr. time for stillingen i året.
+	column Timepris
+		lineageTag: 3aa0f310-cd14-4d11-9cad-c00802a59ada
+		isNameInferred
+		sourceColumn: [Timepris]
+
+	partition Prisliste = calculated
+		mode: import
+		source =
+				DATATABLE ( "År", INTEGER, "Stilling", STRING, "Timepris", INTEGER,
+				    { { 2023, "AV-tekniker", 725 }, { 2024, "AV-tekniker", 750 }, { 2025, "AV-tekniker", 775 }, { 2026, "AV-tekniker", 800 },
+				      { 2023, "Produktionsmedarbejder", 675 }, { 2024, "Produktionsmedarbejder", 700 }, { 2025, "Produktionsmedarbejder", 725 }, { 2026, "Produktionsmedarbejder", 750 } } )
+

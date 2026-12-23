@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "dda0b1c2d3e4f5a6b711",
+  "position": {
+    "x": 24,
+    "y": 1000,
+    "z": 16,
+    "height": 60,
+    "width": 1872,
+    "tabOrder": 16
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Uger og måneder over norm tælles pr. medarbejder på tværs af alle sager. Over uge og over mdr. hos projektlederne er medarbejdernes timer over norm, fordelt efter hvor meget af deres tid der er bogført på projektlederens sager.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5d6e7b"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

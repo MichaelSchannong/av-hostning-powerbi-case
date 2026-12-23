@@ -1,0 +1,33 @@
+/// Aldersgrupper til debitorernes forfaldsprofil (side 6).
+table 'Debitor forfald'
+	lineageTag: 86ee05a2-5f45-4e0e-ab61-78849548378f
+
+	column Bk
+		dataType: int64
+		isHidden
+		lineageTag: 543f922c-58b0-46ae-a627-3887f6bd1691
+		summarizeBy: none
+		sourceColumn: [Bk]
+
+	/// Aldersgruppe for debitorernes forfald.
+	column Forfald
+		dataType: string
+		lineageTag: 1d082bac-f296-40e3-b829-caa16ee95be9
+		summarizeBy: none
+		sourceColumn: [Forfald]
+		sortByColumn: Bk
+
+	partition 'Debitor forfald' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Bk", INTEGER, "Forfald", STRING,
+				    {
+				        { 0, "Ikke forfaldet" },
+				        { 1, "1–30 dage over" },
+				        { 2, "31–60 dage over" },
+				        { 3, "61–90 dage over" },
+				        { 4, "Over 90 dage over" }
+				    }
+				)
+

@@ -1,0 +1,41 @@
+/// Poster i projektets resultat (side 9). Værdierne regnes af PJ-målene for det valgte projekt.
+table Projektposter
+	lineageTag: 649d2a51-92fe-4cb8-b2b1-00362ab04198
+
+	column Sort
+		dataType: int64
+		isHidden
+		lineageTag: b8c18bc9-3cfd-4e08-bad4-8285c0009cf1
+		summarizeBy: none
+		sourceColumn: [Sort]
+
+	/// Navn på posten i projektets resultat.
+	column Post
+		dataType: string
+		lineageTag: 6e6247b9-6031-48e5-8235-3be5d9002835
+		summarizeBy: none
+		sourceColumn: [Post]
+		sortByColumn: Sort
+
+	column Konto
+		dataType: string
+		isHidden
+		lineageTag: cd8ceea7-6a82-4af7-a5e8-824adf316c19
+		summarizeBy: none
+		sourceColumn: [Konto]
+
+	partition Projektposter = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Sort", INTEGER, "Post", STRING, "Konto", STRING,
+				    {
+				        { 1, "Omsætning", "OMS" },
+				        { 2, "Interne timer", "INTERN" },
+				        { 3, "Eksterne teknikere", "1310" },
+				        { 4, "Indlejet udstyr", "1320" },
+				        { 5, "Øvrige direkte omk.", "1330" },
+				        { 6, "Projektbidrag", "SUM" }
+				    }
+				)
+

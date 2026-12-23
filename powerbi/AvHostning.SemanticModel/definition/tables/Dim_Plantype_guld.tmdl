@@ -1,0 +1,52 @@
+/// Plantyper, fx budget og forecast. Bruges af sagsplaner.
+table Dim_Plantype_guld
+	lineageTag: 8fe9575e-4b3f-49c5-bcf1-45b5a30526eb
+
+	/// Kode for plantypen, fx budget eller forecast.
+	column Plantype
+		dataType: string
+		lineageTag: 9cda338d-5ba4-4223-89f3-f10af47399fa
+		summarizeBy: none
+		sourceColumn: Plantype
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Navn på plantypen.
+	column Navn
+		dataType: string
+		lineageTag: 5df28fae-ab8c-4ce8-a592-21b688b37ac0
+		summarizeBy: none
+		sourceColumn: Navn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beskrivelse af plantypen.
+	column Beskrivelse
+		dataType: string
+		lineageTag: 5193290e-1347-49da-81a4-5a1097bbe17c
+		summarizeBy: none
+		sourceColumn: Beskrivelse
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sorteringsnummer for plantypen.
+	column Sortering
+		dataType: int64
+		formatString: 0
+		lineageTag: 740c5380-33ff-4aaa-84fd-6744f1f2fcb2
+		summarizeBy: sum
+		sourceColumn: Sortering
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Plantype_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Dim_Plantype_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"Plantype", type text}, {"Navn", type text}, {"Beskrivelse", type text}, {"Sortering", Int64.Type}}, "da")
+				in
+				  #"Ændret kolonnetype"
+

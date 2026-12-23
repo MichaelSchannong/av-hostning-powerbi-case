@@ -1,0 +1,137 @@
+/// Bogførte finansposter (regnskab) pr. konto, afdeling, forretningsområde, sag og dato.
+table Fakta_Finanspost_guld
+	lineageTag: fac15bec-52db-4913-9fab-9a390fa85ec0
+
+	column Løbenr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a44d53cd-c493-4f91-ac80-f22d0dd3e7c0
+		summarizeBy: sum
+		sourceColumn: Løbenr
+
+		annotation SummarizationSetBy = Automatic
+
+	column DatoKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d5708a8f-fa3f-4527-bdc4-4fcd4f26189c
+		summarizeBy: none
+		sourceColumn: DatoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Angiver, om posten er en ultimopost (sidste dag i perioden).
+	column ErUltimopost
+		dataType: string
+		lineageTag: e2c26dff-b98c-4eff-b4f9-9f056bc981fa
+		summarizeBy: none
+		sourceColumn: ErUltimopost
+
+		annotation SummarizationSetBy = Automatic
+
+	column KontoNr
+		dataType: string
+		isHidden
+		lineageTag: aac4f863-675a-440a-8d06-734fd974d29f
+		summarizeBy: none
+		sourceColumn: KontoNr
+
+		annotation SummarizationSetBy = Automatic
+
+	column AfdelingKode
+		dataType: string
+		isHidden
+		lineageTag: a77ebe3b-4df0-4b1d-8a59-553f4c9513c6
+		summarizeBy: none
+		sourceColumn: AfdelingKode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForretningsomraadeKode
+		dataType: string
+		isHidden
+		lineageTag: c3ff03d9-2ad7-47d5-ad30-4c4c2582896f
+		summarizeBy: none
+		sourceColumn: ForretningsomraadeKode
+
+		annotation SummarizationSetBy = Automatic
+
+	column SagNr
+		dataType: string
+		isHidden
+		lineageTag: ef042c16-d182-4286-b163-806376c49f62
+		summarizeBy: none
+		sourceColumn: SagNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type af bilag, fx kassekladde.
+	column Bilagstype
+		dataType: string
+		lineageTag: 17eb20e4-9773-4eda-bd0c-3803921a30dd
+		summarizeBy: none
+		sourceColumn: Bilagstype
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Bilagsnummer.
+	column Bilagsnr
+		dataType: string
+		lineageTag: 39f684f4-1975-47b6-85b8-6d5071a3ae6f
+		summarizeBy: none
+		sourceColumn: Bilagsnr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beskrivelse af finanspost.
+	column Beskrivelse
+		dataType: string
+		lineageTag: 7274c7c7-fe4d-43b4-bba1-a05738421513
+		summarizeBy: none
+		sourceColumn: Beskrivelse
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beløb i kroner.
+	column Beløb
+		dataType: double
+		lineageTag: 4076a97d-e349-4945-8dc0-6ab7992c77a4
+		summarizeBy: sum
+		sourceColumn: Beløb
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Kontrolflag: resultatpost uden afdeling.
+	column DQ_ResultatpostUdenAfdeling
+		dataType: string
+		lineageTag: 1a37b58d-668b-49ef-b2a4-6a79823c2c5c
+		summarizeBy: none
+		sourceColumn: DQ_ResultatpostUdenAfdeling
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: debet og kredit afviger i bilaget.
+	column DQ_DebetKreditAfviger
+		dataType: string
+		lineageTag: d155b184-6040-47e8-ac2b-7bdbb9afdb40
+		summarizeBy: none
+		sourceColumn: DQ_DebetKreditAfviger
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fakta_Finanspost_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Fakta_Finanspost_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"Løbenr", Int64.Type}, {"DatoKey", Int64.Type}, {"Bogføringsdato", Int64.Type}, {"ErUltimopost", type text}, {"KontoNr", type text}, {"AfdelingKode", type text}, {"ForretningsomraadeKode", type text}, {"SagNr", type text}, {"Bilagstype", type text}, {"Bilagsnr", type text}, {"Beskrivelse", type text}, {"Kildetype", type text}, {"Kildenr", type text}, {"Kildespor", type text}, {"Beløb", type number}, {"Debetbeløb", type number}, {"Kreditbeløb", type number}, {"Momsbeløb", type number}, {"DQ_ResultatpostUdenAfdeling", type text}, {"DQ_DebetKreditAfviger", type text}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Bogføringsdato", "Bogføringsdato_original", "Kildetype", "Kildenr", "Kildespor", "Debetbeløb", "Kreditbeløb", "Momsbeløb"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+

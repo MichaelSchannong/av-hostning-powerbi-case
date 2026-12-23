@@ -1,0 +1,61 @@
+/// Sagsopgaver, som er underopdelinger af en sag. Kobles til sager via SagNr.
+table Dim_Sagsopgave_guld
+	lineageTag: 6b2ec5f6-13f2-41cf-80f7-112a6f004c24
+
+	column SagsopgaveKey
+		dataType: string
+		isHidden
+		lineageTag: 75b606b4-6700-4685-82bc-a247325fccb9
+		summarizeBy: none
+		sourceColumn: SagsopgaveKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SagNr
+		dataType: string
+		isHidden
+		lineageTag: a5554369-ecb8-4324-b11a-daf406fa1a19
+		summarizeBy: none
+		sourceColumn: SagNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Løbenummer for opgaven i sagen.
+	column Opgavenr
+		dataType: int64
+		formatString: 0
+		lineageTag: 0cec6a8a-ee87-43da-9e27-21f3dbdfea48
+		summarizeBy: sum
+		sourceColumn: Opgavenr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Navn på sagsopgaven.
+	column Opgave
+		dataType: string
+		lineageTag: ba441661-ec87-465e-aecf-99999acf0b00
+		summarizeBy: none
+		sourceColumn: Opgave
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type af sagsopgave.
+	column Opgavetype
+		dataType: string
+		lineageTag: d6b547bc-46f7-49d9-979e-24e8b18bd3c3
+		summarizeBy: none
+		sourceColumn: Opgavetype
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Sagsopgave_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Dim_Sagsopgave_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"SagsopgaveKey", type text}, {"SagNr", type text}, {"Opgavenr", Int64.Type}, {"Opgave", type text}, {"Opgavetype", type text}}, "da")
+				in
+				  #"Ændret kolonnetype"
+

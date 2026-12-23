@@ -1,0 +1,123 @@
+// ============================================================
+// Emne   : Regnskab – indkomst (resultatopgørelse) og balance
+// Mappe  : 05_Regnskab
+// Tabel  : Fakta_Finanspost_guld  (visningsmappe i modellen: "Regnskab")
+// Hierarki: Kalender[Tid] = År > Kvartal > Måned (til drill op/ned i visuals)
+// Kilder : Fakta_Finanspost_guld · Dim_Konto_guld · Kalender
+//
+// To forskellige tidslogikker – vigtigt:
+//   INDKOMST (resultatopgørelse) = bevægelse i perioden → summeres pr. periode, uden ultimoposter.
+//   BALANCE                      = saldo ultimo perioden → akkumuleres fra start til periodens sidste dag,
+//                                  MED ultimoposter (de flytter afsluttede års resultat til egenkapital).
+//
+// Fortegn: Finansposter er debet minus kredit. Målingerne vender fortegnet, så
+//   omsætning/indkomst, aktiver og passiver vises som POSITIVE tal.
+//
+// Balancen går op, fordi det løbende (ikke afsluttede) års resultat tælles med på passivsiden:
+//   Aktiver = Egenkapital + Gæld + Periodens resultat (ikke afsluttet)
+//
+// Kontrol (ultimo året):
+//   År   Omsætning   Total indkomst   Aktiver       Passiver i alt   Balancekontrol
+//   2023 24.448.500    2.758.710      15.738.761    15.738.761        0
+//   2024 28.433.950    3.671.951      17.573.762    17.573.762        0
+//   2025 25.970.650    1.353.068      16.937.964    16.937.964        0
+//   2026 26.125.550    3.596.666      22.582.146    22.582.146        0   (bogføring til 30-09-2026)
+// ============================================================
+
+
+// ---- INDKOMST ----------------------------------------------------------------
+
+// Mål: Omsætning (finans)
+// Format: #,0
+// Beskrivelse: Omsætning fra finansposterne (kontogruppe Omsætning = konto 1110-1130 m.fl.), uden ultimoposter.
+// Bemærk: Er bogført omsætning inkl. regulering af igangværende arbejder (konto 1115). Se 04/05 IFRS 15 for forbehold.
+Omsætning (finans) =
+    -CALCULATE (
+        SUM ( 'Fakta_Finanspost_guld'[Beløb] ),
+        'Fakta_Finanspost_guld'[ErUltimopost] <> "Ja",
+        'Dim_Konto_guld'[Kontogruppe] = "Omsætning"
+    )
+
+
+// Mål: Omkostninger (finans)
+// Format: #,0
+// Beskrivelse: Alle omkostninger på resultatkonti (direkte, kapacitet, afskrivninger, finansielle, skat). Positivt tal.
+Omkostninger (finans) =
+    CALCULATE (
+        SUM ( 'Fakta_Finanspost_guld'[Beløb] ),
+        'Fakta_Finanspost_guld'[ErUltimopost] <> "Ja",
+        'Dim_Konto_guld'[Regnskab] = "Resultatopgørelse",
+        'Dim_Konto_guld'[Kontogruppe] <> "Omsætning"
+    )
+
+
+// Mål: Total indkomst
+// Format: #,0
+// Bygger på: [Faktisk resultat]  (se 03_Budget)
+// Beskrivelse: Periodens resultat = omsætning minus omkostninger. Samme tal som Faktisk resultat.
+// Kontrol: [Omsætning (finans)] - [Omkostninger (finans)] = [Total indkomst]
+Total indkomst =
+    [Faktisk resultat]
+
+
+// ---- BALANCE (saldo ultimo perioden) -----------------------------------------
+
+// Mål: Aktiver
+// Format: #,0
+// Beskrivelse: Saldo på aktivkonti ultimo den valgte periode (akkumuleret fra start, inkl. ultimoposter).
+// Bemærk: REMOVEFILTERS('Kalender') fjerner periodens afgrænsning, så der akkumuleres fra start til
+//         periodens sidste dag (_Slut). Fremtidige måneder viser seneste saldo (nu: efter 30-09-2026).
+Aktiver =
+    VAR _Slut = MAX ( 'Kalender'[Dato] )
+    RETURN
+        CALCULATE (
+            SUM ( 'Fakta_Finanspost_guld'[Beløb] ),
+            REMOVEFILTERS ( 'Kalender' ),
+            'Kalender'[Dato] <= _Slut,
+            'Dim_Konto_guld'[Rapportlinje] = "6 Aktiver"
+        )
+
+
+// Mål: Passiver ekskl. periodens resultat
+// Format: #,0
+// Beskrivelse: Egenkapital og gæld ultimo perioden (akkumuleret, inkl. ultimoposter). Vist positivt.
+Passiver ekskl. periodens resultat =
+    VAR _Slut = MAX ( 'Kalender'[Dato] )
+    RETURN
+        -CALCULATE (
+            SUM ( 'Fakta_Finanspost_guld'[Beløb] ),
+            REMOVEFILTERS ( 'Kalender' ),
+            'Kalender'[Dato] <= _Slut,
+            'Dim_Konto_guld'[Rapportlinje] = "7 Passiver"
+        )
+
+
+// Mål: Periodens resultat (ikke afsluttet)
+// Format: #,0
+// Beskrivelse: Resultat på resultatkonti, der endnu ikke er overført til egenkapital af en ultimopost
+//              (det løbende år). Skal med for at balancen går op. Er 0 ved afsluttede år.
+Periodens resultat (ikke afsluttet) =
+    VAR _Slut = MAX ( 'Kalender'[Dato] )
+    RETURN
+        -CALCULATE (
+            SUM ( 'Fakta_Finanspost_guld'[Beløb] ),
+            REMOVEFILTERS ( 'Kalender' ),
+            'Kalender'[Dato] <= _Slut,
+            'Dim_Konto_guld'[Regnskab] = "Resultatopgørelse"
+        )
+
+
+// Mål: Passiver i alt
+// Format: #,0
+// Bygger på: [Passiver ekskl. periodens resultat], [Periodens resultat (ikke afsluttet)]
+// Beskrivelse: Egenkapital + gæld + ikke afsluttet resultat.
+Passiver i alt =
+    [Passiver ekskl. periodens resultat] + [Periodens resultat (ikke afsluttet)]
+
+
+// Mål: Balancekontrol
+// Format: #,0
+// Bygger på: [Aktiver], [Passiver i alt]
+// Beskrivelse: Aktiver minus passiver. Skal være 0, når balancen går op (kan vise ±0 pga. afrunding).
+Balancekontrol =
+    [Aktiver] - [Passiver i alt]

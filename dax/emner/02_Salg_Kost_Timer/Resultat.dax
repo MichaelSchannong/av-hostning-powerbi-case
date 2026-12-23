@@ -1,0 +1,24 @@
+// ============================================================
+// Emne   : Resultat (projektniveau, sagsposter)
+// Mappe  : 02_Salg_Kost_Timer
+// Tabel  : Fakta_Sagspost_guld  (visningsmappe i modellen: "Resultat")
+// Kontrol: Projektbidrag i alt 19.221.555 (= SUM af kolonnen Projektbidrag) · Dækningsgrad 43,6 %
+//          Dækningsgrad pr. år: 2023 47,7 % · 2024 41,1 % · 2025 47,1 % · 2026 40,0 %
+// Bemærk : Navnet "Projektbidrag" er optaget af kolonnen med samme navn → målingen hedder "Projektbidrag i alt".
+//          Dette er sagsniveau. Finansregnskabets resultat ligger i 03_Budget.
+// ============================================================
+
+// Mål: Projektbidrag i alt
+// Format: #,0
+// Bygger på: [Salg], [Kost]
+// Beskrivelse: Salg minus kost.
+Projektbidrag i alt =
+    [Salg] - [Kost]
+
+
+// Mål: Dækningsgrad
+// Format: 0.0%
+// Bygger på: [Projektbidrag i alt], [Salg]
+// Beskrivelse: Projektbidrag som andel af salg.
+Dækningsgrad =
+    DIVIDE ( [Projektbidrag i alt], [Salg] )

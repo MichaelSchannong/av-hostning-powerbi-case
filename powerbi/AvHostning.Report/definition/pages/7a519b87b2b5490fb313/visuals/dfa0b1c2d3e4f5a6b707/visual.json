@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "dfa0b1c2d3e4f5a6b707",
+  "position": {
+    "x": 24,
+    "y": 1004,
+    "z": 12,
+    "height": 50,
+    "width": 1872,
+    "tabOrder": 12
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Eksemplerne er sagsnumre, løbenumre eller bilagsnumre. Ret fejlene i kildesystemet og opdater data.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5d6e7b"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

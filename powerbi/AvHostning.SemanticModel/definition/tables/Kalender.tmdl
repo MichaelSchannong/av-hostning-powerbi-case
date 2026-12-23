@@ -1,0 +1,22 @@
+/// Kalendertabel markeret som datotabel til tidsintelligens. Kobles 1:1 til Dim_Dato_guld via DatoSerial (Excel-serienummer). Dækker 1. jan 2023 til 31. dec 2026; skal udvides, når der kommer nye år.
+table Kalender
+	lineageTag: e16836b2-33ef-4f5a-a201-86c3b1449121
+	dataCategory: Time
+
+	/// Dato (datotabelens nøglekolonne).
+	column Date
+		isUnique
+		lineageTag: bc11b975-4a4c-4ccc-94f4-288405333b1f
+		isNameInferred
+		sourceColumn: [Date]
+
+	/// Dato som Excel-serienummer. Matcher Dim_Dato_guld[Dato].
+	column DatoSerial
+		lineageTag: 5168dbe5-85c6-4f28-a5f4-f1314ace7508
+		isNameInferred
+		sourceColumn: [DatoSerial]
+
+	partition Kalender = calculated
+		mode: import
+		source = ADDCOLUMNS ( CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2026, 12, 31 ) ), "DatoSerial", DATEDIFF ( DATE ( 1899, 12, 30 ), [Date], DAY ) )
+

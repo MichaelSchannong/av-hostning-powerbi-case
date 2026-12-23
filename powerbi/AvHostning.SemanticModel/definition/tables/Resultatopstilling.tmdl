@@ -1,0 +1,53 @@
+/// Rækkerne i resultatopgørelsen mod budget (løst koblet tabel). Type og Nøgle fortæller, hvordan hver række regnes. Bruges af RO-målene.
+table Resultatopstilling
+	lineageTag: 3c132501-e3d2-4119-8a0b-3e0924dda597
+
+	/// Sorteringsnummer for rækken.
+	column Sort
+		isHidden
+		lineageTag: e669b3ef-4548-4de7-b3f8-f5bdf34adda0
+		isNameInferred
+		sourceColumn: [Sort]
+
+	/// Navn på rækken i resultatopgørelsen.
+	column Linje
+		lineageTag: 0e591dd9-453e-48ac-9509-f175f0858231
+		isNameInferred
+		sourceColumn: [Linje]
+		sortByColumn: Sort
+
+	/// Type af række, styrer hvordan den beregnes.
+	column Type
+		lineageTag: e7398bca-7524-4103-a5ac-c9f76d7e89e2
+		isNameInferred
+		sourceColumn: [Type]
+
+	/// Nøgle, som beregningen bruger til at hente tal for rækken.
+	column Nøgle
+		lineageTag: 57d2d321-b165-4552-8629-2183aaee6a44
+		isNameInferred
+		sourceColumn: [Nøgle]
+
+	partition Resultatopstilling = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Sort", INTEGER, "Linje", STRING, "Type", STRING, "Nøgle", STRING,
+				    {
+				        { 10, "Dækningsbidrag", "Rapportlinje", "1 Dækningsbidrag" },
+				        { 11, "    Omsætning", "Gruppe", "Omsætning" },
+				        { 12, "    Direkte omkostninger", "Gruppe", "Direkte omkostninger" },
+				        { 20, "Kapacitetsomkostninger", "Rapportlinje", "2 Kapacitetsomkostninger" },
+				        { 21, "    Personaleomkostninger", "Gruppe", "Personaleomkostninger" },
+				        { 22, "    Lokaleomkostninger", "Gruppe", "Lokaleomkostninger" },
+				        { 23, "    Salg og markedsføring", "Gruppe", "Salg og markedsføring" },
+				        { 24, "    Administration", "Gruppe", "Administration" },
+				        { 25, "    Biler og transport", "Gruppe", "Biler og transport" },
+				        { 30, "Afskrivninger", "Rapportlinje", "3 Afskrivninger" },
+				        { 40, "Finansielle poster", "Rapportlinje", "4 Finansielle poster" },
+				        { 50, "Resultat før skat", "Før skat", "" },
+				        { 60, "Skat", "Rapportlinje", "5 Skat" },
+				        { 70, "Resultat efter skat", "Efter skat", "" }
+				    }
+				)
+

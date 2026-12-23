@@ -1,0 +1,34 @@
+// ============================================================
+// Beregnet tabel: Kalender
+// Mappe          : 01_Kalender
+// Status         : I model (markeret som datotabel på [Dato])
+// Beskrivelse    : Automatisk kalender med CALENDARAUTO(). Dækker alle hele år,
+//                  som modellen har datoer i. I dag 2023-01-01 til 2026-12-31 = 1.461 dage
+//                  (samme som Dim_Dato_guld). Vokser automatisk, når nye datoer kommer ind.
+// Relation       : Kalender[DatoKey] 1:1 (begge retninger) Dim_Dato_guld[DatoKey]
+//                  → filter flyder Kalender → Dim_Dato_guld → alle faktatabeller.
+// Sortering      : Måned/Måned kort efter Månednr, Ugedag efter Ugedagsnr, Kvartal efter Kvartalsnr,
+//                  ÅrMåned efter ÅrMånedNr.
+// Skjulte kolonner: DatoKey, Kvartalsnr, Månednr, ÅrMånedNr, Ugedagsnr (hjælpekolonner).
+// ============================================================
+Kalender =
+VAR _Kal = SELECTCOLUMNS ( CALENDARAUTO (), "Dato", [Date] )
+RETURN
+    ADDCOLUMNS (
+        _Kal,
+        "DatoKey",    YEAR ( [Dato] ) * 10000 + MONTH ( [Dato] ) * 100 + DAY ( [Dato] ),
+        "År",         YEAR ( [Dato] ),
+        "Kvartalsnr", QUARTER ( [Dato] ),
+        "Kvartal",    "K" & QUARTER ( [Dato] ),
+        "ÅrKvartal",  YEAR ( [Dato] ) & "-K" & QUARTER ( [Dato] ),
+        "Månednr",    MONTH ( [Dato] ),
+        "Måned",      FORMAT ( [Dato], "MMMM", "da-DK" ),
+        "Måned kort", FORMAT ( [Dato], "MMM", "da-DK" ),
+        "ÅrMånedNr",  YEAR ( [Dato] ) * 100 + MONTH ( [Dato] ),
+        "ÅrMåned",    FORMAT ( [Dato], "YYYY-MM" ),
+        "Månedsstart", DATE ( YEAR ( [Dato] ), MONTH ( [Dato] ), 1 ),
+        "Uge",        WEEKNUM ( [Dato], 21 ),          // ISO-uge (mandag som første dag)
+        "Ugedagsnr",  WEEKDAY ( [Dato], 2 ),           // 1 = mandag … 7 = søndag
+        "Ugedag",     FORMAT ( [Dato], "dddd", "da-DK" ),
+        "ErWeekend",  IF ( WEEKDAY ( [Dato], 2 ) > 5, "Ja", "Nej" )
+    )

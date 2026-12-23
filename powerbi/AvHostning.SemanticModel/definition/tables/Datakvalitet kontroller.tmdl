@@ -1,0 +1,81 @@
+/// Resultat af kontrolflagene i datamodellen (side 15). Genberegnes ved opdatering af modellen.
+table 'Datakvalitet kontroller'
+	lineageTag: 03b40ef3-35c5-42ac-af3e-fb72aa05ee4f
+
+	column Sv
+		dataType: int64
+		isHidden
+		lineageTag: 5ca00d68-42e7-48c2-9db7-95b1a6dd25e6
+		summarizeBy: none
+		sourceColumn: [Sv]
+
+	/// Tabel, kontrollen gælder for.
+	column Tab
+		dataType: string
+		lineageTag: 950c2628-7a13-4856-86eb-15ed044bc7d5
+		summarizeBy: none
+		sourceColumn: [Tab]
+
+	/// Navn på kontrollen.
+	column Kt
+		dataType: string
+		lineageTag: 1ad53067-6a14-4e48-b749-2633e93b6e20
+		summarizeBy: none
+		sourceColumn: [Kt]
+
+	/// Antal poster, som kontrollen rammer.
+	column Ant
+		dataType: int64
+		lineageTag: b544a1d7-5e9c-436b-8858-e2c6e3802b5f
+		summarizeBy: none
+		sourceColumn: [Ant]
+
+	/// Samlet antal poster i den tabel, kontrollen dækker.
+	column Alle
+		dataType: int64
+		lineageTag: 49f32b2a-aa5e-4dbd-9424-f809a634ebad
+		summarizeBy: none
+		sourceColumn: [Alle]
+
+	/// Eksempler på poster, der rammer kontrollen.
+	column Ex
+		dataType: string
+		lineageTag: ab0f1d15-4513-4bd4-be80-86c3163e940b
+		summarizeBy: none
+		sourceColumn: [Ex]
+
+	/// Forklaring på, hvorfor kontrollen er vigtig.
+	column Why
+		lineageTag: adaec954-d5d6-4fa5-b7de-e0e46ce6f5bb
+		isNameInferred
+		sourceColumn: [Why]
+
+	partition 'Datakvalitet kontroller' = calculated
+		mode: import
+		source =
+				VAR _NSag = COUNTROWS ( 'Dim_Sag_guld' )
+				VAR _NPost = COUNTROWS ( 'Fakta_Sagspost_guld' )
+				VAR _NDeb = COUNTROWS ( 'Fakta_Debitorpost_guld' )
+				VAR _NKre = COUNTROWS ( 'Fakta_Kreditorpost_guld' )
+				VAR _NFin = COUNTROWS ( 'Fakta_Finanspost_guld' )
+				VAR _NPlan = COUNTROWS ( 'Fakta_Sagsplan_guld' )
+				VAR _Ch =
+				    UNION (
+				        ROW ( "Sv", 1, "Tab", "Projekter", "Kt", "Projekter uden poster", "Ant", COUNTROWS ( FILTER ( 'Dim_Sag_guld', 'Dim_Sag_guld'[DQ_IngenPoster] = "Ja" ) ), "Alle", _NSag, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Dim_Sag_guld', 'Dim_Sag_guld'[DQ_IngenPoster] = "Ja" ), 'Dim_Sag_guld'[SagNr], ASC ), 'Dim_Sag_guld'[SagNr], ", ", 'Dim_Sag_guld'[SagNr], ASC ), "Why", "Projektet er oprettet, men har ingen timer eller omkostninger. Luk eller slet det, så det ikke forvrænger porteføljen." ),
+				        ROW ( "Sv", 2, "Tab", "Projekter", "Kt", "Mangler projektleder", "Ant", COUNTROWS ( FILTER ( 'Dim_Sag_guld', 'Dim_Sag_guld'[DQ_ManglerProjektleder] = "Ja" ) ), "Alle", _NSag, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Dim_Sag_guld', 'Dim_Sag_guld'[DQ_ManglerProjektleder] = "Ja" ), 'Dim_Sag_guld'[SagNr], ASC ), 'Dim_Sag_guld'[SagNr], ", ", 'Dim_Sag_guld'[SagNr], ASC ), "Why", "Ingen er ansvarlig for budgettet; projektet falder ud af projektlederoversigten." ),
+				        ROW ( "Sv", 3, "Tab", "Projekter", "Kt", "Start efter slut", "Ant", COUNTROWS ( FILTER ( 'Dim_Sag_guld', 'Dim_Sag_guld'[DQ_StartEfterSlut] = "Ja" ) ), "Alle", _NSag, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Dim_Sag_guld', 'Dim_Sag_guld'[DQ_StartEfterSlut] = "Ja" ), 'Dim_Sag_guld'[SagNr], ASC ), 'Dim_Sag_guld'[SagNr], ", ", 'Dim_Sag_guld'[SagNr], ASC ), "Why", "Datoerne er byttet om eller forkerte, så varighed og periodisering bliver misvisende." ),
+				        ROW ( "Sv", 3, "Tab", "Projekter", "Kt", "Kundenavn afviger", "Ant", COUNTROWS ( FILTER ( 'Dim_Sag_guld', 'Dim_Sag_guld'[DQ_KundenavnAfviger] = "Ja" ) ), "Alle", _NSag, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Dim_Sag_guld', 'Dim_Sag_guld'[DQ_KundenavnAfviger] = "Ja" ), 'Dim_Sag_guld'[SagNr], ASC ), 'Dim_Sag_guld'[SagNr], ", ", 'Dim_Sag_guld'[SagNr], ASC ), "Why", "Samme kunde står med forskelligt navn på sag og kundekartotek." ),
+				        ROW ( "Sv", 1, "Tab", "Timer og kost", "Kt", "Ukendt medarbejder", "Ant", COUNTROWS ( FILTER ( 'Fakta_Sagspost_guld', 'Fakta_Sagspost_guld'[DQ_UkendtMedarbejder] = "Ja" ) ), "Alle", _NPost, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Sagspost_guld', 'Fakta_Sagspost_guld'[DQ_UkendtMedarbejder] = "Ja" ), 'Fakta_Sagspost_guld'[Løbenr], ASC ), 'Fakta_Sagspost_guld'[Løbenr], ", ", 'Fakta_Sagspost_guld'[Løbenr], ASC ), "Why", "Timer er bogført på vikar eller en medarbejder, der ikke er oprettet, så timer og kost kan ikke henføres til en person." ),
+				        ROW ( "Sv", 1, "Tab", "Timer og kost", "Kt", "Timer efter fratrædelse", "Ant", COUNTROWS ( FILTER ( 'Fakta_Sagspost_guld', 'Fakta_Sagspost_guld'[DQ_EfterFratrædelse] = "Ja" ) ), "Alle", _NPost, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Sagspost_guld', 'Fakta_Sagspost_guld'[DQ_EfterFratrædelse] = "Ja" ), 'Fakta_Sagspost_guld'[Løbenr], ASC ), 'Fakta_Sagspost_guld'[Løbenr], ", ", 'Fakta_Sagspost_guld'[Løbenr], ASC ), "Why", "Der er registreret timer efter medarbejderens fratrædelsesdato." ),
+				        ROW ( "Sv", 2, "Tab", "Timer og kost", "Kt", "Timer nul eller negative", "Ant", COUNTROWS ( FILTER ( 'Fakta_Sagspost_guld', 'Fakta_Sagspost_guld'[DQ_TimerNulEllerNegativ] = "Ja" ) ), "Alle", _NPost, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Sagspost_guld', 'Fakta_Sagspost_guld'[DQ_TimerNulEllerNegativ] = "Ja" ), 'Fakta_Sagspost_guld'[Løbenr], ASC ), 'Fakta_Sagspost_guld'[Løbenr], ", ", 'Fakta_Sagspost_guld'[Løbenr], ASC ), "Why", "Poster uden positive timer kan være rettelser eller fejl og trækker timetallet ned." ),
+				        ROW ( "Sv", 3, "Tab", "Timer og kost", "Kt", "Kostpris afviger fra stamdata", "Ant", COUNTROWS ( FILTER ( 'Fakta_Sagspost_guld', 'Fakta_Sagspost_guld'[DQ_KostprisAfviger] = "Ja" ) ), "Alle", _NPost, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Sagspost_guld', 'Fakta_Sagspost_guld'[DQ_KostprisAfviger] = "Ja" ), 'Fakta_Sagspost_guld'[Løbenr], ASC ), 'Fakta_Sagspost_guld'[Løbenr], ", ", 'Fakta_Sagspost_guld'[Løbenr], ASC ), "Why", "Timekosten på posten stemmer ikke med medarbejderens stamdata." ),
+				        ROW ( "Sv", 2, "Tab", "Restestimater", "Kt", "Restestimat på afsluttet sag", "Ant", COUNTROWS ( FILTER ( 'Fakta_Sagsplan_guld', 'Fakta_Sagsplan_guld'[DQ_REPåAfsluttetSag] = "Ja" ) ), "Alle", _NPlan, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Sagsplan_guld', 'Fakta_Sagsplan_guld'[DQ_REPåAfsluttetSag] = "Ja" ), 'Fakta_Sagsplan_guld'[SagNr], ASC ), 'Fakta_Sagsplan_guld'[SagNr], ", ", 'Fakta_Sagsplan_guld'[SagNr], ASC ), "Why", "Et afsluttet projekt har stadig forventede restomkostninger, som forvrænger forventet bidrag." ),
+				        ROW ( "Sv", 2, "Tab", "Debitorer", "Kt", "Åben, men restbeløb nul", "Ant", COUNTROWS ( FILTER ( 'Fakta_Debitorpost_guld', 'Fakta_Debitorpost_guld'[DQ_ÅbenMenRestNul] = "Ja" ) ), "Alle", _NDeb, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Debitorpost_guld', 'Fakta_Debitorpost_guld'[DQ_ÅbenMenRestNul] = "Ja" ), 'Fakta_Debitorpost_guld'[Bilagsnr], ASC ), 'Fakta_Debitorpost_guld'[Bilagsnr], ", ", 'Fakta_Debitorpost_guld'[Bilagsnr], ASC ), "Why", "Posten står åben uden udestående beløb og tæller med i antal åbne poster." ),
+				        ROW ( "Sv", 2, "Tab", "Debitorer", "Kt", "Lukket, men restbeløb", "Ant", COUNTROWS ( FILTER ( 'Fakta_Debitorpost_guld', 'Fakta_Debitorpost_guld'[DQ_LukketMenRest] = "Ja" ) ), "Alle", _NDeb, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Debitorpost_guld', 'Fakta_Debitorpost_guld'[DQ_LukketMenRest] = "Ja" ), 'Fakta_Debitorpost_guld'[Bilagsnr], ASC ), 'Fakta_Debitorpost_guld'[Bilagsnr], ", ", 'Fakta_Debitorpost_guld'[Bilagsnr], ASC ), "Why", "Posten er lukket, men har stadig et beløb, så udestående bliver undervurderet." ),
+				        ROW ( "Sv", 2, "Tab", "Kreditorer", "Kt", "Åben, men restbeløb nul", "Ant", COUNTROWS ( FILTER ( 'Fakta_Kreditorpost_guld', 'Fakta_Kreditorpost_guld'[DQ_ÅbenMenRestNul] = "Ja" ) ), "Alle", _NKre, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Kreditorpost_guld', 'Fakta_Kreditorpost_guld'[DQ_ÅbenMenRestNul] = "Ja" ), 'Fakta_Kreditorpost_guld'[Bilagsnr], ASC ), 'Fakta_Kreditorpost_guld'[Bilagsnr], ", ", 'Fakta_Kreditorpost_guld'[Bilagsnr], ASC ), "Why", "Posten står åben uden skyldigt beløb." ),
+				        ROW ( "Sv", 2, "Tab", "Kreditorer", "Kt", "Lukket, men restbeløb", "Ant", COUNTROWS ( FILTER ( 'Fakta_Kreditorpost_guld', 'Fakta_Kreditorpost_guld'[DQ_LukketMenRest] = "Ja" ) ), "Alle", _NKre, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Kreditorpost_guld', 'Fakta_Kreditorpost_guld'[DQ_LukketMenRest] = "Ja" ), 'Fakta_Kreditorpost_guld'[Bilagsnr], ASC ), 'Fakta_Kreditorpost_guld'[Bilagsnr], ", ", 'Fakta_Kreditorpost_guld'[Bilagsnr], ASC ), "Why", "Posten er lukket, men har stadig et beløb, så leverandørgælden bliver undervurderet." ),
+				        ROW ( "Sv", 1, "Tab", "Regnskab", "Kt", "Resultatpost uden afdeling", "Ant", COUNTROWS ( FILTER ( 'Fakta_Finanspost_guld', 'Fakta_Finanspost_guld'[DQ_ResultatpostUdenAfdeling] = "Ja" ) ), "Alle", _NFin, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Finanspost_guld', 'Fakta_Finanspost_guld'[DQ_ResultatpostUdenAfdeling] = "Ja" ), 'Fakta_Finanspost_guld'[Løbenr], ASC ), 'Fakta_Finanspost_guld'[Løbenr], ", ", 'Fakta_Finanspost_guld'[Løbenr], ASC ), "Why", "Omkostninger og indtægter kan ikke fordeles på afdeling." ),
+				        ROW ( "Sv", 1, "Tab", "Regnskab", "Kt", "Debet og kredit afviger", "Ant", COUNTROWS ( FILTER ( 'Fakta_Finanspost_guld', 'Fakta_Finanspost_guld'[DQ_DebetKreditAfviger] = "Ja" ) ), "Alle", _NFin, "Ex", CONCATENATEX ( TOPN ( 3, FILTER ( 'Fakta_Finanspost_guld', 'Fakta_Finanspost_guld'[DQ_DebetKreditAfviger] = "Ja" ), 'Fakta_Finanspost_guld'[Løbenr], ASC ), 'Fakta_Finanspost_guld'[Løbenr], ", ", 'Fakta_Finanspost_guld'[Løbenr], ASC ), "Why", "Bogføringen stemmer ikke, og balancen kan være skæv." )
+				    )
+				RETURN _Ch
+

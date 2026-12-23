@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "dea0b1c2d3e4f5a6b710",
+  "position": {
+    "x": 24,
+    "y": 1000,
+    "z": 15,
+    "height": 60,
+    "width": 1872,
+    "tabOrder": 15
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Realisering = realiseret timeværdi i procent af årets prisliste for medarbejderens stilling (ca. 100 % = faktureret til listepris). Udnyttelse over 105 % er overarbejde, under 80 % er lav.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5d6e7b"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

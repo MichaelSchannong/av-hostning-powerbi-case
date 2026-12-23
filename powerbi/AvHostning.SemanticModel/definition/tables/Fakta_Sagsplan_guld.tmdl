@@ -1,0 +1,137 @@
+/// Planlagte sagsposter pr. ressource, kunde, sag og plantype.
+table Fakta_Sagsplan_guld
+	lineageTag: de7deed9-6619-4f1b-a7c9-10fb887c4999
+
+	column SagNr
+		dataType: string
+		isHidden
+		lineageTag: d42ea8be-b3b2-4094-a7a6-679b4d485a4f
+		summarizeBy: none
+		sourceColumn: SagNr
+
+		annotation SummarizationSetBy = Automatic
+
+	column SagsopgaveKey
+		dataType: string
+		isHidden
+		lineageTag: 395fa45b-deba-4417-b498-2d3fddcb39e4
+		summarizeBy: none
+		sourceColumn: SagsopgaveKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DatoKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c9527c25-ccb0-430d-96a8-ef2e3329f7ff
+		summarizeBy: none
+		sourceColumn: DatoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column KundeNr
+		dataType: string
+		isHidden
+		lineageTag: a74f877d-21c7-4440-a3e6-ca3fd5b9c133
+		summarizeBy: none
+		sourceColumn: KundeNr
+
+		annotation SummarizationSetBy = Automatic
+
+	column Plantype
+		dataType: string
+		isHidden
+		lineageTag: 5680f5cc-d7b9-4e46-a45f-5961b972e847
+		summarizeBy: none
+		sourceColumn: Plantype
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Angiver, om planen er den seneste revision af estimatet.
+	column ErSenesteRE
+		dataType: string
+		lineageTag: d28d7b6a-16ae-4c4a-88bd-621f14a2252d
+		summarizeBy: none
+		sourceColumn: ErSenesteRE
+
+		annotation SummarizationSetBy = Automatic
+
+	column RessourceNr
+		dataType: string
+		isHidden
+		lineageTag: 5a2c043d-bfe8-406b-a848-a1063bc35e26
+		summarizeBy: none
+		sourceColumn: RessourceNr
+
+		annotation SummarizationSetBy = Automatic
+
+	column KontoNr
+		dataType: string
+		isHidden
+		lineageTag: 6d3f2fd7-8055-41d9-bec4-068cc38be839
+		summarizeBy: none
+		sourceColumn: KontoNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beskrivelse af planlægningen.
+	column Beskrivelse
+		dataType: string
+		lineageTag: ca6b4bb8-b681-4ea0-8b88-a6c3f343e7d3
+		summarizeBy: none
+		sourceColumn: Beskrivelse
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Planlagt antal (timer eller enheder).
+	column Antal
+		dataType: int64
+		formatString: 0
+		lineageTag: a248fa7d-94a0-4aed-867f-5e646dcf9933
+		summarizeBy: sum
+		sourceColumn: Antal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Planlagt kostbeløb.
+	column Kostbeløb
+		dataType: int64
+		formatString: 0
+		lineageTag: 807ab823-86f2-4a33-8874-6a4efea6b331
+		summarizeBy: sum
+		sourceColumn: Kostbeløb
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Forventet omsætning for planen.
+	column Forventet_omsætning
+		dataType: int64
+		formatString: 0
+		lineageTag: e2873230-6793-49b9-828e-abd9b6655547
+		summarizeBy: sum
+		sourceColumn: Forventet_omsætning
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: restestimat på en afsluttet sag.
+	column DQ_REPåAfsluttetSag
+		dataType: string
+		lineageTag: e4bcd336-a95e-48a7-a3df-cda4b93abb10
+		summarizeBy: none
+		sourceColumn: DQ_REPåAfsluttetSag
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fakta_Sagsplan_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Fakta_Sagsplan_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"SagNr", type text}, {"SagsopgaveKey", type text}, {"Linjenr", Int64.Type}, {"DatoKey", Int64.Type}, {"Planlægningsdato", Int64.Type}, {"KundeNr", type text}, {"Plantype", type text}, {"Dokumentnr", type text}, {"Linjetype", type text}, {"ErSenesteRE", type text}, {"RessourceNr", type text}, {"KontoNr", type text}, {"Beskrivelse", type text}, {"Antal", Int64.Type}, {"Kostbeløb", Int64.Type}, {"Forventet_omsætning", Int64.Type}, {"DQ_REPåAfsluttetSag", type text}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Linjenr", "Planlægningsdato", "Dokumentnr", "Linjetype"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+

@@ -1,0 +1,192 @@
+/// Kreditorposter (leverandørfakturaer) med beløb, forfald og restbeløb pr. kreditor og dato.
+table Fakta_Kreditorpost_guld
+	lineageTag: f69594f6-b9e1-4e30-8cc0-bba007fa56af
+
+	column Løbenr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2f2cbd4b-13f7-4ada-8f3b-8314a54ea3b8
+		summarizeBy: sum
+		sourceColumn: Løbenr
+
+		annotation SummarizationSetBy = Automatic
+
+	column DatoKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f05c6ac2-6f77-43f2-bf0e-44741cc77e6c
+		summarizeBy: none
+		sourceColumn: DatoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Forfaldsdato som datonøgle (yyyymmdd).
+	column ForfaldsDatoKey
+		dataType: int64
+		formatString: 0
+		lineageTag: c7ff0bdf-a42e-425b-9cdf-0b14f18f6201
+		summarizeBy: count
+		sourceColumn: ForfaldsDatoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Forfaldsdato som Excel-serienummer.
+	column Forfaldsdato
+		dataType: int64
+		formatString: 0
+		lineageTag: c94abf9d-1a42-406f-8391-0b79fe8c335b
+		summarizeBy: sum
+		sourceColumn: Forfaldsdato
+
+		annotation SummarizationSetBy = Automatic
+
+	column KreditorNr
+		dataType: string
+		isHidden
+		lineageTag: 03d316ec-cc44-4ed7-af6e-21126fc66c52
+		summarizeBy: none
+		sourceColumn: KreditorNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type af bilag, fx faktura eller kreditnota.
+	column Bilagstype
+		dataType: string
+		lineageTag: 84634dca-fa3c-47db-beb6-fecf71146e12
+		summarizeBy: none
+		sourceColumn: Bilagstype
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Bilagsnummer for kreditorposten.
+	column Bilagsnr
+		dataType: string
+		lineageTag: cf635757-bb26-447e-a974-3193aa4cf1a5
+		summarizeBy: none
+		sourceColumn: Bilagsnr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beskrivelse af kreditorposten.
+	column Beskrivelse
+		dataType: string
+		lineageTag: 4b85e27e-e838-4397-b8af-631c56a34e8a
+		summarizeBy: none
+		sourceColumn: Beskrivelse
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Resterende skyldigt beløb.
+	column Restbeløb
+		dataType: int64
+		formatString: 0
+		lineageTag: 735edd72-d044-4e17-8967-5bfaa041a2b0
+		summarizeBy: sum
+		sourceColumn: Restbeløb
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Angiver, om kreditorposten er åben.
+	column Åben
+		dataType: string
+		lineageTag: a26cc540-9ffd-4547-9582-072f69eddde1
+		summarizeBy: none
+		sourceColumn: Åben
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Antal dage til betaling (forfald minus bogføringsdato).
+	column Dage_til_betaling
+		dataType: int64
+		formatString: 0
+		lineageTag: c7969ca6-5780-41f0-a577-3f89c2870ab8
+		summarizeBy: sum
+		sourceColumn: Dage_til_betaling
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: posten er åben, men restbeløbet er nul.
+	column DQ_ÅbenMenRestNul
+		dataType: string
+		lineageTag: 8573d1e5-0675-4f06-82ba-dc63ec0ccd40
+		summarizeBy: none
+		sourceColumn: DQ_ÅbenMenRestNul
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: posten er lukket, men har et restbeløb.
+	column DQ_LukketMenRest
+		dataType: string
+		lineageTag: b1423354-4af6-48a9-b022-67f6c4ace285
+		summarizeBy: none
+		sourceColumn: DQ_LukketMenRest
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Bogføringsdato som Excel-serienummer.
+	column Bogføringsdato
+		dataType: int64
+		formatString: 0
+		lineageTag: 92d537c3-1d2e-452c-bd6d-56e0b4a7c9a0
+		summarizeBy: sum
+		sourceColumn: Bogføringsdato
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beløb inklusive moms.
+	column Beløb_inkl_moms
+		dataType: double
+		lineageTag: 9519e2b0-f0c7-4ae0-a208-664eebae1c7f
+		summarizeBy: sum
+		sourceColumn: Beløb_inkl_moms
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Oprindeligt beløb på fakturaen.
+	column Oprindeligt_beløb
+		dataType: double
+		lineageTag: 40c53f15-73aa-4a73-8831-b12407a81771
+		summarizeBy: sum
+		sourceColumn: Oprindeligt_beløb
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Dato for lukning som Excel-serienummer.
+	column Lukket_den
+		dataType: int64
+		formatString: 0
+		lineageTag: 1bc8661e-df19-4c69-8671-5252babf952a
+		summarizeBy: sum
+		sourceColumn: Lukket_den
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Antal dage posten er over forfald.
+	column Dage_over_forfald
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ec1ce9d-dd03-4c93-a842-49343e15dbc2
+		summarizeBy: sum
+		sourceColumn: Dage_over_forfald
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fakta_Kreditorpost_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Fakta_Kreditorpost_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"Løbenr", Int64.Type}, {"DatoKey", Int64.Type}, {"Bogføringsdato", Int64.Type}, {"ForfaldsDatoKey", Int64.Type}, {"Forfaldsdato", Int64.Type}, {"KreditorNr", type text}, {"Bilagstype", type text}, {"Bilagsnr", type text}, {"Beskrivelse", type text}, {"Beløb_inkl_moms", type number}, {"Oprindeligt_beløb", type number}, {"Restbeløb", Int64.Type}, {"Åben", type text}, {"Lukket_den", Int64.Type}, {"Dage_til_betaling", Int64.Type}, {"Dage_over_forfald", Int64.Type}, {"DQ_ÅbenMenRestNul", type text}, {"DQ_LukketMenRest", type text}}, "da")
+				in
+				  #"Ændret kolonnetype"
+
+	annotation PBI_ResultType = Table
+

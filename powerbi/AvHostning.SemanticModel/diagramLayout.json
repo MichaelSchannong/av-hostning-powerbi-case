@@ -1,0 +1,363 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 2161.9833210843526,
+            "y": 799.939527844805
+          },
+          "nodeIndex": "Dim_Afdeling_guld",
+          "nodeLineageTag": "f949fa4b-d0c3-4464-b464-a33a5c717c94",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1072.9974101038854,
+            "y": 419.25115612213722
+          },
+          "nodeIndex": "Dim_Dato_guld",
+          "nodeLineageTag": "f9a6fbff-a88c-41a6-b93f-bb4b3ffb05ab",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 2445.9833210843526,
+            "y": 799.939527844805
+          },
+          "nodeIndex": "Dim_Forretningsomraade_guld",
+          "nodeLineageTag": "8f2ee295-afb3-4e52-ad47-45a5ab125960",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 582.79819729892608
+          },
+          "nodeIndex": "Dim_Konto_guld",
+          "nodeLineageTag": "0022acc5-05b8-4fb5-b32f-b0950669e3b5",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1357.5496600943529,
+            "y": 299.22232416550082
+          },
+          "nodeIndex": "Dim_Kreditor_guld",
+          "nodeLineageTag": "52fe72ad-d080-4e47-a002-db1909f1434e",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 571.83404717010353,
+            "y": 419.32523093080397
+          },
+          "nodeIndex": "Dim_Kunde_guld",
+          "nodeLineageTag": "97bf8eb7-1f97-423e-9cb6-a3c4c13efcf4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 26
+        },
+        {
+          "location": {
+            "x": 2729.9833210843526,
+            "y": 775.939527844805
+          },
+          "nodeIndex": "Dim_Plantype_guld",
+          "nodeLineageTag": "8fe9575e-4b3f-49c5-bcf1-45b5a30526eb",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 595.21994998079185,
+            "y": 1125.9387171686872
+          },
+          "nodeIndex": "Dim_Ressource_guld",
+          "nodeLineageTag": "7b848dc6-e1e8-4e74-a91b-9ebb0c80834a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1087.4364227331955,
+            "y": 772.95309134510376
+          },
+          "nodeIndex": "Dim_Sag_guld",
+          "nodeLineageTag": "81cb6a73-dcab-442c-96ae-bf0867c33c42",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 865.08236417473722,
+            "y": 1477.87905568961
+          },
+          "nodeIndex": "Dim_Sagsopgave_guld",
+          "nodeLineageTag": "6b2ec5f6-13f2-41cf-80f7-112a6f004c24",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 727.43501205294945,
+            "y": 66.478283596040683
+          },
+          "nodeIndex": "Fakta_Debitorpost_guld",
+          "nodeLineageTag": "2a70499f-6615-494e-a540-8d551711512d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 27
+        },
+        {
+          "location": {
+            "x": 1431.4246258218734,
+            "y": -50
+          },
+          "nodeIndex": "Fakta_Finansbudget_guld",
+          "nodeLineageTag": "ea44f0a2-5999-4540-94f4-92a4efc7e935",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1642.2735964198903,
+            "y": 387.4522015658406
+          },
+          "nodeIndex": "Fakta_Finanspost_guld",
+          "nodeLineageTag": "fac15bec-52db-4913-9fab-9a390fa85ec0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 1927.9833210843531,
+            "y": 447.57735469504496
+          },
+          "nodeIndex": "Fakta_Kreditorpost_guld",
+          "nodeLineageTag": "f69594f6-b9e1-4e30-8cc0-bba007fa56af",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 310.11259090684416,
+            "y": 907.05326389005575
+          },
+          "nodeIndex": "Fakta_Sagsplan_guld",
+          "nodeLineageTag": "de7deed9-6619-4f1b-a7c9-10fb887c4999",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 801.47031732943128,
+            "y": 772.97249270685279
+          },
+          "nodeIndex": "Fakta_Sagspost_guld",
+          "nodeLineageTag": "3f44afe1-b0a7-4532-9ac4-48b968eadb3d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 2963.9833210843526,
+            "y": 787.939527844805
+          },
+          "nodeIndex": "Prisliste",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 3197.9833210843526,
+            "y": 775.939527844805
+          },
+          "nodeIndex": "Resultatopstilling",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 16
+        },
+        {
+          "location": {
+            "x": 3431.9833210843526,
+            "y": 739.939527844805
+          },
+          "nodeIndex": "Datakvalitet kontroller",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 3715.9833210843526,
+            "y": 799.939527844805
+          },
+          "nodeIndex": "Debitor forfald",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 3999.9833210843526,
+            "y": 713.939527844805
+          },
+          "nodeIndex": "Forecast 2026",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 4283.9833210843526,
+            "y": 799.939527844805
+          },
+          "nodeIndex": "Kreditor forfald",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 4567.9833210843526,
+            "y": 787.939527844805
+          },
+          "nodeIndex": "Projektposter",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 21
+        },
+        {
+          "location": {
+            "x": 4851.9833210843526,
+            "y": 775.939527844805
+          },
+          "nodeIndex": "PS Direkte",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 22
+        },
+        {
+          "location": {
+            "x": 5135.9833210843526,
+            "y": 775.939527844805
+          },
+          "nodeIndex": "PS Indirekte",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 23
+        },
+        {
+          "location": {
+            "x": 5369.9833210843526,
+            "y": 763.939527844805
+          },
+          "nodeIndex": "_Measures",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 24
+        },
+        {
+          "location": {
+            "x": 5603.9833210843526,
+            "y": 799.939527844805
+          },
+          "nodeIndex": "Kalender",
+          "nodeLineageTag": "e16836b2-33ef-4f5a-a201-86c3b1449121",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 25
+        }
+      ],
+      "name": "Alle tabeller",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Alle tabeller",
+  "defaultDiagram": "Alle tabeller"
+}

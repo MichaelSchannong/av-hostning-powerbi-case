@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "d4b0b1c2d3e4f5a6b712",
+  "position": {
+    "x": 24,
+    "y": 1004,
+    "z": 31,
+    "height": 70,
+    "width": 1872,
+    "tabOrder": 31
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Gennemsnit er sæsonrenset niveau fra de seneste tre faktiske måneder gange kalendermånedens sæsonindeks (2023–2025). Worst og best er gennemsnit minus og plus 1,645 gange standardafvigelsen på månedsresultatet gange kvadratroden af antal forecast-måneder, altså 5 %- og 95 %-fraktilen i en normalfordeling, under antagelse af uafhængige måneder. Skat og afskrivninger ved årsafslutning er ikke fanget.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5d6e7b"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

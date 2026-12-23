@@ -1,0 +1,230 @@
+/// Bogførte sagsposter (timer og kost) pr. ressource, kunde, sag og dato. Relationer til Dim_Dato_guld, Dim_Konto_guld, Dim_Kunde_guld, Dim_Ressource_guld og Dim_Afdeling_guld/Dim_Forretningsomraade_guld er aktive; relationerne til Dim_Sag_guld og Dim_Sagsopgave_guld er inaktive.
+table Fakta_Sagspost_guld
+	lineageTag: 3f44afe1-b0a7-4532-9ac4-48b968eadb3d
+
+	column Løbenr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f3b56b06-4e20-4872-93db-77b9903067f0
+		summarizeBy: sum
+		sourceColumn: Løbenr
+
+		annotation SummarizationSetBy = Automatic
+
+	column DatoKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1a3c581f-5625-4493-a8c9-2db8c5a2fa75
+		summarizeBy: none
+		sourceColumn: DatoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SagNr
+		dataType: string
+		isHidden
+		lineageTag: 4c6da38d-ffd2-4db7-b47a-b538173a2663
+		summarizeBy: none
+		sourceColumn: SagNr
+
+		annotation SummarizationSetBy = Automatic
+
+	column SagsopgaveKey
+		dataType: string
+		isHidden
+		lineageTag: 056dec55-bd2d-4670-988e-c93a443b0704
+		summarizeBy: none
+		sourceColumn: SagsopgaveKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column KundeNr
+		dataType: string
+		isHidden
+		lineageTag: c9642389-defd-48a9-a8b5-b393c06684c8
+		summarizeBy: none
+		sourceColumn: KundeNr
+
+		annotation SummarizationSetBy = Automatic
+
+	column RessourceNr
+		dataType: string
+		isHidden
+		lineageTag: 471760c6-57ad-4277-94c9-af9ce6d50908
+		summarizeBy: none
+		sourceColumn: RessourceNr
+
+		annotation SummarizationSetBy = Automatic
+
+	column KontoNr
+		dataType: string
+		isHidden
+		lineageTag: f2355f50-f1c3-4c9e-ac29-810b7f2da121
+		summarizeBy: none
+		sourceColumn: KontoNr
+
+		annotation SummarizationSetBy = Automatic
+
+	column AfdelingKode
+		dataType: string
+		isHidden
+		lineageTag: e046fab0-b182-46f2-bafb-27c3b5c2936a
+		summarizeBy: none
+		sourceColumn: AfdelingKode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForretningsomraadeKode
+		dataType: string
+		isHidden
+		lineageTag: 33e60c39-0095-4da1-8eed-4b64d88d4c81
+		summarizeBy: none
+		sourceColumn: ForretningsomraadeKode
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Posttype for sagsposten.
+	column Type
+		dataType: string
+		lineageTag: 002cd8fa-45cb-451b-94ca-1e20690780f3
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Bilagsnummer for sagsposten.
+	column Bilagsnr
+		dataType: string
+		lineageTag: d83f7088-513e-4fc8-9868-2a74623c965a
+		summarizeBy: none
+		sourceColumn: Bilagsnr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Arbejdstype, fx normal eller overtid.
+	column Arbejdstype
+		dataType: string
+		lineageTag: 89e25016-00cd-4f59-a379-6f4333eb9730
+		summarizeBy: none
+		sourceColumn: Arbejdstype
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beskrivelse af sagsposten.
+	column Beskrivelse
+		dataType: string
+		lineageTag: ae6cef5d-82b9-4a9d-8623-68d9fa224591
+		summarizeBy: none
+		sourceColumn: Beskrivelse
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Antal timer på sagsposten.
+	column Timer
+		dataType: double
+		lineageTag: dc764f88-8a64-4c24-9f35-4e70c24cb645
+		summarizeBy: sum
+		sourceColumn: Timer
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Kostprisbeløb i kroner.
+	column Kostbeløb
+		dataType: int64
+		formatString: 0
+		lineageTag: 870fc7d4-002a-4d86-a2a8-297f5cfa1352
+		summarizeBy: sum
+		sourceColumn: Kostbeløb
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Salgsbeløb i kroner.
+	column Salgsbeløb
+		dataType: int64
+		formatString: 0
+		lineageTag: 645d4ba9-e7ad-404f-a418-b8738622c015
+		summarizeBy: sum
+		sourceColumn: Salgsbeløb
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Timeværdi til salgspris. Bruges til realisering.
+	column Timeværdi_salgspris
+		dataType: double
+		lineageTag: 7f9c548f-c198-486a-b955-ffe0765f4a77
+		summarizeBy: sum
+		sourceColumn: Timeværdi_salgspris
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Kontrolflag: posten er oprettet efter medarbejderens fratrædelse.
+	column DQ_EfterFratrædelse
+		dataType: string
+		lineageTag: f3026804-3995-4702-b0c0-4b9ba6d754b8
+		summarizeBy: none
+		sourceColumn: DQ_EfterFratrædelse
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: timerne er nul eller negative.
+	column DQ_TimerNulEllerNegativ
+		dataType: string
+		lineageTag: fe289151-2711-4f57-b037-c88264f3e656
+		summarizeBy: none
+		sourceColumn: DQ_TimerNulEllerNegativ
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: posten er bogført på en ukendt medarbejder.
+	column DQ_UkendtMedarbejder
+		dataType: string
+		lineageTag: 16523e03-22a6-4f89-8a9f-dd7e906ce484
+		summarizeBy: none
+		sourceColumn: DQ_UkendtMedarbejder
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: kostprisen afviger fra medarbejderens stamdata.
+	column DQ_KostprisAfviger
+		dataType: string
+		lineageTag: b02748a2-1255-4b34-96e9-884ecce7a93d
+		summarizeBy: none
+		sourceColumn: DQ_KostprisAfviger
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProjektlederNr = LOOKUPVALUE(Dim_Sag_guld[ProjektlederNr], Dim_Sag_guld[SagNr], Fakta_Sagspost_guld[SagNr])
+		dataType: string
+		isHidden
+		lineageTag: 43ae9653-4525-40d1-9d75-cf97645b81f0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column UgeStart = RELATED(Dim_Dato_guld[UgeStart])
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c2af57b3-d01a-4058-abcc-09f4d1fe2bec
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fakta_Sagspost_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Fakta_Sagspost_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"Løbenr", Int64.Type}, {"DatoKey", Int64.Type}, {"Bogføringsdato", Int64.Type}, {"SagNr", type text}, {"SagsopgaveKey", type text}, {"KundeNr", type text}, {"RessourceNr", type text}, {"KontoNr", type text}, {"AfdelingKode", type text}, {"ForretningsomraadeKode", type text}, {"Posttype", type text}, {"Type", type text}, {"Bilagsnr", type text}, {"Arbejdstype", type text}, {"Beskrivelse", type text}, {"Timer", type number}, {"Kostbeløb", Int64.Type}, {"Salgsbeløb", Int64.Type}, {"Timeværdi_salgspris", type number}, {"Projektbidrag", Int64.Type}, {"DQ_EfterFratrædelse", type text}, {"DQ_TimerNulEllerNegativ", type text}, {"DQ_UkendtMedarbejder", type text}, {"DQ_KostprisAfviger", type text}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Bogføringsdato", "Posttype", "Projektbidrag"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+

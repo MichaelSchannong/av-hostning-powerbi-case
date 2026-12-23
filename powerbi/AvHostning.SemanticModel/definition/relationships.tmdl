@@ -1,0 +1,130 @@
+relationship AutoDetected_0484da0c-41cb-4b1b-9b7a-c5ff3f96d70f
+	fromColumn: Fakta_Sagspost_guld.DatoKey
+	toColumn: Dim_Dato_guld.DatoKey
+
+relationship AutoDetected_abad0297-48ca-4218-bbf3-118dc94f55d3
+	fromColumn: Fakta_Sagsplan_guld.DatoKey
+	toColumn: Dim_Dato_guld.DatoKey
+
+relationship AutoDetected_4ce59c16-fff1-408f-a1dd-1e92ee8c1355
+	fromColumn: Fakta_Finanspost_guld.DatoKey
+	toColumn: Dim_Dato_guld.DatoKey
+
+relationship AutoDetected_2e64556e-eb26-4c8c-9809-48493e185542
+	fromColumn: Fakta_Finansbudget_guld.DatoKey
+	toColumn: Dim_Dato_guld.DatoKey
+
+relationship AutoDetected_2ed6860b-a098-4335-b0c2-e5a2dce06cdf
+	fromColumn: Fakta_Debitorpost_guld.DatoKey
+	toColumn: Dim_Dato_guld.DatoKey
+
+relationship AutoDetected_d69bf7a4-66dc-4164-9cb3-c97a66d60ca3
+	fromColumn: Fakta_Kreditorpost_guld.DatoKey
+	toColumn: Dim_Dato_guld.DatoKey
+
+relationship AutoDetected_821711cd-92b8-475e-bb6d-7bcbf766ad6b
+	fromColumn: Fakta_Sagspost_guld.KontoNr
+	toColumn: Dim_Konto_guld.KontoNr
+
+relationship AutoDetected_d55097e7-c414-456f-a35d-e7155fe5f277
+	fromColumn: Fakta_Sagsplan_guld.KontoNr
+	toColumn: Dim_Konto_guld.KontoNr
+
+relationship AutoDetected_a354a726-f536-4128-b0ef-84be10e37919
+	fromColumn: Dim_Sag_guld.KundeNr
+	toColumn: Dim_Kunde_guld.KundeNr
+
+relationship AutoDetected_99cf51e8-07c2-4081-8fc9-cb0511d44cd7
+	fromColumn: Fakta_Sagspost_guld.KundeNr
+	toColumn: Dim_Kunde_guld.KundeNr
+
+relationship AutoDetected_a377a234-2b6c-4088-a3bf-71e32e4fbab2
+	fromColumn: Fakta_Sagsplan_guld.KundeNr
+	toColumn: Dim_Kunde_guld.KundeNr
+
+relationship AutoDetected_5566f798-22f5-453d-bff9-6ea7189848db
+	fromColumn: Fakta_Debitorpost_guld.KundeNr
+	toColumn: Dim_Kunde_guld.KundeNr
+
+relationship AutoDetected_6b8ceec8-3e59-43a3-8802-052970612334
+	fromColumn: Fakta_Kreditorpost_guld.KreditorNr
+	toColumn: Dim_Kreditor_guld.KreditorNr
+
+relationship AutoDetected_22d4238b-dd7c-4257-bdce-d4eac2400c21
+	fromColumn: Fakta_Sagspost_guld.RessourceNr
+	toColumn: Dim_Ressource_guld.RessourceNr
+
+relationship AutoDetected_5e34069b-3d34-4732-9a3a-5b714d96d20f
+	fromColumn: Fakta_Sagsplan_guld.RessourceNr
+	toColumn: Dim_Ressource_guld.RessourceNr
+
+relationship AutoDetected_f918fbb2-0934-4976-8d99-31ce268c96b7
+	fromColumn: Dim_Sagsopgave_guld.SagNr
+	toColumn: Dim_Sag_guld.SagNr
+
+relationship AutoDetected_0197bfe1-50dc-4fc3-846a-c90a10b2bd0c
+	isActive: false
+	fromColumn: Fakta_Sagspost_guld.SagNr
+	toColumn: Dim_Sag_guld.SagNr
+
+relationship AutoDetected_1dbb19eb-7994-4f21-bd8a-64e643cc94ce
+	isActive: false
+	fromColumn: Fakta_Sagsplan_guld.SagNr
+	toColumn: Dim_Sag_guld.SagNr
+
+relationship AutoDetected_c6413af2-3334-4413-aff3-298a6d9a3c97
+	fromColumn: Fakta_Finanspost_guld.SagNr
+	toColumn: Dim_Sag_guld.SagNr
+
+relationship AutoDetected_40d63d7b-4f4a-464c-9d99-87a12ed5e916
+	isActive: false
+	fromColumn: Fakta_Sagspost_guld.SagsopgaveKey
+	toColumn: Dim_Sagsopgave_guld.SagsopgaveKey
+
+relationship AutoDetected_729b7adc-c49a-47ed-99ba-9b6bb523b6b0
+	isActive: false
+	fromColumn: Fakta_Sagsplan_guld.SagsopgaveKey
+	toColumn: Dim_Sagsopgave_guld.SagsopgaveKey
+
+relationship Fakta_Finanspost_guld_KontoNr_Dim_Konto_guld_KontoNr
+	fromColumn: Fakta_Finanspost_guld.KontoNr
+	toColumn: Dim_Konto_guld.KontoNr
+
+relationship Fakta_Finansbudget_guld_KontoNr_Dim_Konto_guld_KontoNr
+	fromColumn: Fakta_Finansbudget_guld.KontoNr
+	toColumn: Dim_Konto_guld.KontoNr
+
+relationship Fakta_Sagsplan_guld_Plantype_Dim_Plantype_guld_Plantype
+	fromColumn: Fakta_Sagsplan_guld.Plantype
+	toColumn: Dim_Plantype_guld.Plantype
+
+relationship Fakta_Sagspost_guld_AfdelingKode_Dim_Afdeling_guld_AfdelingKode
+	fromColumn: Fakta_Sagspost_guld.AfdelingKode
+	toColumn: Dim_Afdeling_guld.AfdelingKode
+
+relationship Fakta_Finanspost_guld_AfdelingKode_Dim_Afdeling_guld_AfdelingKode
+	fromColumn: Fakta_Finanspost_guld.AfdelingKode
+	toColumn: Dim_Afdeling_guld.AfdelingKode
+
+relationship Fakta_Finansbudget_guld_AfdelingKode_Dim_Afdeling_guld_AfdelingKode
+	fromColumn: Fakta_Finansbudget_guld.AfdelingKode
+	toColumn: Dim_Afdeling_guld.AfdelingKode
+
+relationship Fakta_Sagspost_guld_ForretningsomraadeKode_Dim_Forretningsomraade_guld_ForretningsomraadeKode
+	fromColumn: Fakta_Sagspost_guld.ForretningsomraadeKode
+	toColumn: Dim_Forretningsomraade_guld.ForretningsomraadeKode
+
+relationship Fakta_Finanspost_guld_ForretningsomraadeKode_Dim_Forretningsomraade_guld_ForretningsomraadeKode
+	fromColumn: Fakta_Finanspost_guld.ForretningsomraadeKode
+	toColumn: Dim_Forretningsomraade_guld.ForretningsomraadeKode
+
+relationship Fakta_Finansbudget_guld_ForretningsomraadeKode_Dim_Forretningsomraade_guld_ForretningsomraadeKode
+	fromColumn: Fakta_Finansbudget_guld.ForretningsomraadeKode
+	toColumn: Dim_Forretningsomraade_guld.ForretningsomraadeKode
+
+relationship Kalender_DatoSerial_Dim_Dato_guld_Dato
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Kalender.DatoSerial
+	toColumn: Dim_Dato_guld.Dato
+

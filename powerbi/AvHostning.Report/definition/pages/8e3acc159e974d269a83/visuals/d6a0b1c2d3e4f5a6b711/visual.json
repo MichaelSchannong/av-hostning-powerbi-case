@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "d6a0b1c2d3e4f5a6b711",
+  "position": {
+    "x": 24,
+    "y": 876,
+    "z": 16,
+    "height": 60,
+    "width": 1872,
+    "tabOrder": 16
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Sene betalere er kunder med mindst to betalte fakturaer, sorteret efter gennemsnitlig betalingstid. Beløb i hele kr.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5d6e7b"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

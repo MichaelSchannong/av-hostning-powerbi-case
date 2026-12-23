@@ -1,0 +1,45 @@
+// ============================================================
+// Emne   : Timer
+// Mappe  : 02_Salg_Kost_Timer
+// Tabel  : Fakta_Sagspost_guld  (visningsmappe i modellen: "Timer")
+// Kontrol: Antal timer 25.634 = normal 21.464 + overtid 4.170 · Kost pr. time ≈ 341,85
+// Bemærk : Navnet "Timer" er optaget af kolonnen Fakta_Sagspost_guld[Timer] – målingen hedder derfor "Antal timer".
+//          Timer findes kun på ressourceposter. Arbejdstype er NORMAL eller OVERTID (tom på øvrige poster).
+// ============================================================
+
+// Mål: Antal timer
+// Format: #,0.0
+// Beskrivelse: Samlet antal timer på sagsposter.
+Antal timer =
+    SUM ( 'Fakta_Sagspost_guld'[Timer] )
+
+
+// Mål: Timer normal
+// Format: #,0.0
+// Bygger på: [Antal timer]
+// Beskrivelse: Timer med arbejdstype NORMAL.
+Timer normal =
+    CALCULATE ( [Antal timer], 'Fakta_Sagspost_guld'[Arbejdstype] = "NORMAL" )
+
+
+// Mål: Timer overtid
+// Format: #,0.0
+// Bygger på: [Antal timer]
+// Beskrivelse: Timer med arbejdstype OVERTID.
+Timer overtid =
+    CALCULATE ( [Antal timer], 'Fakta_Sagspost_guld'[Arbejdstype] = "OVERTID" )
+
+
+// Mål: Timeværdi til salgspris
+// Format: #,0
+// Beskrivelse: Timernes værdi opgjort til salgspris.
+Timeværdi til salgspris =
+    SUM ( 'Fakta_Sagspost_guld'[Timeværdi_salgspris] )
+
+
+// Mål: Kost pr. time
+// Format: #,0.00
+// Bygger på: [Kost ressourcer], [Antal timer]
+// Beskrivelse: Gennemsnitlig ressourcekost pr. time.
+Kost pr. time =
+    DIVIDE ( [Kost ressourcer], [Antal timer] )

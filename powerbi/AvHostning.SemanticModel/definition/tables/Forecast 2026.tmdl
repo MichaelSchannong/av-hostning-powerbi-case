@@ -1,0 +1,218 @@
+/// Forecast for resten af 2026 (sæsonjusteret, 95 %-interval) som almindelig tabel. Genberegnes ved opdatering af modellen. Bruges af side 4.
+table 'Forecast 2026'
+	lineageTag: 99e536bf-c6be-4c0a-897d-08538b009f75
+
+	/// Periode for forecasten, fx 2026-07 juli.
+	column Periode
+		dataType: string
+		lineageTag: 478c81f8-572d-4468-a011-32d3c86ac60e
+		summarizeBy: none
+		sourceColumn: [Periode]
+		sortByColumn: Sort
+
+	/// Månedsnummer (1-12).
+	column Månednr
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f1bf0ec-93d7-4679-a16e-cd10636ea970
+		summarizeBy: none
+		sourceColumn: [Månednr]
+
+	column Sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0f58e9ff-cfca-4ee5-ac51-e2311f8e66e1
+		summarizeBy: none
+		sourceColumn: [Sort]
+
+	/// Om måneden er faktisk eller forecast.
+	column Type
+		dataType: string
+		lineageTag: 22057d8f-f028-4752-85ef-3ba4ca1980cf
+		summarizeBy: none
+		sourceColumn: [Type]
+
+	/// Forecastet omsætning pr. måned.
+	column Omsætning
+		dataType: double
+		formatString: #,0
+		lineageTag: 54224750-d957-4fde-8685-7e90afd5c176
+		summarizeBy: none
+		sourceColumn: [Omsætning]
+
+	/// Forecastede omkostninger pr. måned.
+	column Omkostninger
+		dataType: double
+		formatString: #,0
+		lineageTag: 4b1c9945-ab14-4f8a-8fb2-ce998a71953f
+		summarizeBy: none
+		sourceColumn: [Omkostninger]
+
+	/// Forecastet resultat pr. måned (omsætning minus omkostninger).
+	column Resultat
+		dataType: double
+		formatString: #,0
+		lineageTag: a9704691-c448-452c-b767-baf9abc8b5db
+		summarizeBy: none
+		sourceColumn: [Resultat]
+
+	/// Budgetteret resultat pr. måned. Kopi af tal fra budgettet.
+	column Budget
+		dataType: double
+		formatString: #,0
+		lineageTag: 5672319c-fd1d-415f-b5a0-8422c0ee05f2
+		summarizeBy: none
+		sourceColumn: [Budget]
+
+	/// Forskel mellem forecast og budget pr. måned.
+	column Afvigelse
+		dataType: double
+		formatString: #,0
+		lineageTag: ec05b3cf-de28-4eaf-a4c7-210e539cf9c5
+		summarizeBy: none
+		sourceColumn: [Afvigelse]
+
+	/// Akkumuleret resultat ved gennemsnitsscenariet.
+	column 'Akk gennemsnit'
+		dataType: double
+		formatString: #,0
+		lineageTag: 1375b8f9-5ab9-48ca-b86f-67cd41117b25
+		summarizeBy: none
+		sourceColumn: [Akk gennemsnit]
+
+	/// Akkumuleret resultat ved worst case (nedre 95 %-grænse).
+	column 'Akk worst'
+		dataType: double
+		formatString: #,0
+		lineageTag: b79303e2-dd8d-4371-9c2f-be5d638d4dd9
+		summarizeBy: none
+		sourceColumn: [Akk worst]
+
+	/// Akkumuleret resultat ved best case (øvre 95 %-grænse).
+	column 'Akk best'
+		dataType: double
+		formatString: #,0
+		lineageTag: 81b7883e-0c01-40db-af39-e4aceb4c2d22
+		summarizeBy: none
+		sourceColumn: [Akk best]
+
+	/// Akkumuleret budgetteret resultat.
+	column 'Akk budget'
+		dataType: double
+		formatString: #,0
+		lineageTag: 1503671f-7bb1-4110-868a-86d0999285ef
+		summarizeBy: none
+		sourceColumn: [Akk budget]
+
+	/// Sæsonindeks for omsætning (andel af året).
+	column 'Sæson omsætning'
+		dataType: double
+		formatString: 0%
+		lineageTag: 2e3826c8-bbad-4a58-9564-3e8c9ba67ef5
+		summarizeBy: none
+		sourceColumn: [Sæson omsætning]
+
+	/// Sæsonindeks for omkostninger (andel af året).
+	column 'Sæson omkostninger'
+		dataType: double
+		formatString: 0%
+		lineageTag: f5c1b40e-aacf-4f64-983c-3470c8659b80
+		summarizeBy: none
+		sourceColumn: [Sæson omkostninger]
+
+	/// Månedsnavn til visning.
+	column Md
+		dataType: string
+		lineageTag: 360c4968-659c-4c08-92df-aee254b307bc
+		summarizeBy: none
+		sourceColumn: [Md]
+		sortByColumn: Sort
+
+	partition 'Forecast 2026' = calculated
+		mode: import
+		source =
+				VAR _Z = 1.645
+				VAR _St = 20260101
+				VAR _Cut = [Sidste bogføringsdato]
+				VAR _Si =
+				    ADDCOLUMNS (
+				        GENERATESERIES ( 1, 12 ),
+				        "SO", VAR mn = [Value] RETURN AVERAGEX ( GENERATESERIES ( 2023, 2025 ), VAR y = [Value] RETURN DIVIDE ( CALCULATE ( [Omsætning (finans)], REMOVEFILTERS ( 'Dim_Dato_guld' ), 'Dim_Dato_guld'[År] = y, 'Dim_Dato_guld'[Månednr] = mn ), CALCULATE ( [Omsætning (finans)], REMOVEFILTERS ( 'Dim_Dato_guld' ), 'Dim_Dato_guld'[År] = y ) / 12 ) ),
+				        "SC", VAR mn = [Value] RETURN AVERAGEX ( GENERATESERIES ( 2023, 2025 ), VAR y = [Value] RETURN DIVIDE ( CALCULATE ( [Omkostninger (finans)], REMOVEFILTERS ( 'Dim_Dato_guld' ), 'Dim_Dato_guld'[År] = y, 'Dim_Dato_guld'[Månednr] = mn ), CALCULATE ( [Omkostninger (finans)], REMOVEFILTERS ( 'Dim_Dato_guld' ), 'Dim_Dato_guld'[År] = y ) / 12 ) )
+				    )
+				VAR _All =
+				    CALCULATETABLE (
+				        ADDCOLUMNS (
+				            VALUES ( 'Dim_Dato_guld'[Periode] ),
+				            "Srt", CALCULATE ( MIN ( 'Dim_Dato_guld'[DatoKey] ) ),
+				            "Mn", CALCULATE ( MIN ( 'Dim_Dato_guld'[Månednr] ) ),
+				            "O", [Omsætning (finans)],
+				            "C", [Omkostninger (finans)],
+				            "B", [Budget resultat]
+				        ),
+				        REMOVEFILTERS ( 'Dim_Dato_guld' ),
+				        'Dim_Dato_guld'[År] = 2026
+				    )
+				VAR _Hist = TOPN ( 3, FILTER ( _All, [Srt] <= _Cut && ( [O] <> 0 || [C] <> 0 ) ), [Srt], DESC )
+				VAR _LvO = AVERAGEX ( _Hist, VAR m = [Mn] VAR si = SUMX ( FILTER ( _Si, [Value] = m ), [SO] ) RETURN DIVIDE ( [O], si ) )
+				VAR _LvC = AVERAGEX ( _Hist, VAR m = [Mn] VAR si = SUMX ( FILTER ( _Si, [Value] = m ), [SC] ) RETURN DIVIDE ( [C], si ) )
+				VAR _Hs =
+				    ADDCOLUMNS (
+				        FILTER (
+				            CALCULATETABLE (
+				                ADDCOLUMNS ( VALUES ( 'Dim_Dato_guld'[Periode] ), "Srt", CALCULATE ( MIN ( 'Dim_Dato_guld'[DatoKey] ) ), "Mn", CALCULATE ( MIN ( 'Dim_Dato_guld'[Månednr] ) ), "O", [Omsætning (finans)], "C", [Omkostninger (finans)] ),
+				                REMOVEFILTERS ( 'Dim_Dato_guld' )
+				            ),
+				            [Srt] > 0 && [Srt] <= _Cut && ( [O] <> 0 || [C] <> 0 )
+				        ),
+				        "Adj", VAR m = [Mn] RETURN DIVIDE ( [O], SUMX ( FILTER ( _Si, [Value] = m ), [SO] ) ) - DIVIDE ( [C], SUMX ( FILTER ( _Si, [Value] = m ), [SC] ) )
+				    )
+				VAR _Sig = STDEVX.S ( _Hs, [Adj] )
+				VAR _R2 = ADDCOLUMNS ( FILTER ( _All, [Srt] >= _St ), "Ac", IF ( [Srt] <= _Cut, 1, 0 ) )
+				VAR _R3 =
+				    ADDCOLUMNS (
+				        _R2,
+				        "Oo", VAR m = [Mn] RETURN IF ( [Ac] = 1, [O], _LvO * SUMX ( FILTER ( _Si, [Value] = m ), [SO] ) ),
+				        "Cc", VAR m = [Mn] RETURN IF ( [Ac] = 1, [C], _LvC * SUMX ( FILTER ( _Si, [Value] = m ), [SC] ) ),
+				        "SOm", VAR m = [Mn] RETURN SUMX ( FILTER ( _Si, [Value] = m ), [SO] ),
+				        "SCm", VAR m = [Mn] RETURN SUMX ( FILTER ( _Si, [Value] = m ), [SC] )
+				    )
+				VAR _R4 = ADDCOLUMNS ( _R3, "Rs", [Oo] - [Cc] )
+				VAR _R5 =
+				    ADDCOLUMNS (
+				        _R4,
+				        "Idx", VAR s = [Srt] RETURN COUNTROWS ( FILTER ( _R4, [Srt] <= s ) ),
+				        "K", VAR s = [Srt] RETURN COUNTROWS ( FILTER ( _R4, [Srt] <= s && [Ac] = 0 ) ),
+				        "Cum", VAR s = [Srt] RETURN SUMX ( FILTER ( _R4, [Srt] <= s ), [Rs] ),
+				        "CumB", VAR s = [Srt] RETURN SUMX ( FILTER ( _R4, [Srt] <= s ), [B] )
+				    )
+				VAR _R6 =
+				    ADDCOLUMNS (
+				        _R5,
+				        "Rw", [Rs] - IF ( [Ac] = 0, _Z * _Sig * 1, 0 ),
+				        "Rb", [Rs] + IF ( [Ac] = 0, _Z * _Sig * 1, 0 ),
+				        "Cw", [Cum] - _Z * _Sig * SQRT ( [K] ),
+				        "Cb", [Cum] + _Z * _Sig * SQRT ( [K] )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        _R6,
+				        "Periode", [Periode],
+				        "Md", PATHITEM ( "jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec", [Mn] ),
+				        "Månednr", [Mn],
+				        "Sort", [Idx],
+				        "Type", IF ( [Ac] = 1, "Faktisk", "Forecast" ),
+				        "Omsætning", [Oo],
+				        "Omkostninger", -[Cc],
+				        "Resultat", [Rs],
+				        "Budget", [B],
+				        "Afvigelse", [Rs] - [B],
+				        "Akk gennemsnit", [Cum],
+				        "Akk worst", [Cw],
+				        "Akk best", [Cb],
+				        "Akk budget", [CumB],
+				        "Sæson omsætning", [SOm],
+				        "Sæson omkostninger", [SCm]
+				    )
+

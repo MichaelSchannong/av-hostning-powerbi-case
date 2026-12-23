@@ -1,0 +1,143 @@
+/// Sager med sagsnummer, kunde og sagsdata. Bruges af sagsposter og finansposter.
+table Dim_Sag_guld
+	lineageTag: 81cb6a73-dcab-442c-96ae-bf0867c33c42
+
+	/// Sagsnummer.
+	column SagNr
+		dataType: string
+		lineageTag: 476bfe02-e47e-4a0c-917a-8eb5ea6f9818
+		summarizeBy: none
+		sourceColumn: SagNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beskrivelse af sagen.
+	column Beskrivelse
+		dataType: string
+		lineageTag: 2e6fe3d7-5ca1-48cb-92e5-9bbe7c46cea5
+		summarizeBy: none
+		sourceColumn: Beskrivelse
+
+		annotation SummarizationSetBy = Automatic
+
+	column KundeNr
+		dataType: string
+		isHidden
+		lineageTag: 81549f11-4159-43aa-98eb-9ccc14d73cb7
+		summarizeBy: none
+		sourceColumn: KundeNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kundens navn på sagen.
+	column Kundenavn
+		dataType: string
+		lineageTag: 8f68e045-7154-46d7-8705-d906ad4cca1c
+		summarizeBy: none
+		sourceColumn: Kundenavn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nummer på projektlederen.
+	column ProjektlederNr
+		dataType: string
+		lineageTag: e5481080-f698-441f-a2bc-7a8aa3af699d
+		summarizeBy: none
+		sourceColumn: ProjektlederNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Projektlederens navn.
+	column Projektleder
+		dataType: string
+		lineageTag: 5d95b34e-dc16-4c3d-bef8-1486f1e0f022
+		summarizeBy: none
+		sourceColumn: Projektleder
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sagens status.
+	column Status
+		dataType: string
+		lineageTag: 01a49595-5072-4f1c-a1a7-8712690c56c4
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Startdato for sagen, som Excel-serienummer.
+	column Startdato
+		dataType: int64
+		formatString: 0
+		lineageTag: c8a4354a-76cc-4751-ac25-82d86725c220
+		summarizeBy: sum
+		sourceColumn: Startdato
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Slutdato for sagen, som Excel-serienummer.
+	column Slutdato
+		dataType: int64
+		formatString: 0
+		lineageTag: 35cb969d-f698-45a1-bfb0-e82be86305b0
+		summarizeBy: sum
+		sourceColumn: Slutdato
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: startdato er efter slutdato.
+	column DQ_StartEfterSlut
+		dataType: string
+		lineageTag: 01ae30a4-e257-4bb7-8233-2d5720cdc69d
+		summarizeBy: none
+		sourceColumn: DQ_StartEfterSlut
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: sagen har ingen projektleder.
+	column DQ_ManglerProjektleder
+		dataType: string
+		lineageTag: 4f7e3561-60a4-4ef9-b0fc-691edfe24ca0
+		summarizeBy: none
+		sourceColumn: DQ_ManglerProjektleder
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: kundenavnet på sagen er anderledes end i kundekartoteket.
+	column DQ_KundenavnAfviger
+		dataType: string
+		lineageTag: 1ec0e398-dc11-49e8-907c-9be0bdff29c8
+		summarizeBy: none
+		sourceColumn: DQ_KundenavnAfviger
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontrolflag: sagen har ingen timer eller omkostninger.
+	column DQ_IngenPoster
+		dataType: string
+		lineageTag: 8331a1ce-1433-4751-9247-5811afe18bfa
+		summarizeBy: none
+		sourceColumn: DQ_IngenPoster
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beregnet projekttekst med sagsnummer og beskrivelse.
+	column Projekt = Dim_Sag_guld[SagNr] & " · " & Dim_Sag_guld[Beskrivelse] & " · " & COALESCE ( Dim_Sag_guld[Status], "Ukendt status" ) & IF ( ISBLANK ( Dim_Sag_guld[Startdato] ), "", " · " & FORMAT ( DATE ( 1899, 12, 30 ) + Dim_Sag_guld[Startdato], "dd.mm.yyyy" ) )
+		dataType: string
+		lineageTag: 06124dc1-56b5-4627-ad57-97101da445c1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Sag_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Dim_Sag_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"SagNr", type text}, {"Beskrivelse", type text}, {"KundeNr", type text}, {"Kundenavn", type text}, {"ProjektlederNr", type text}, {"Projektleder", type text}, {"Status", type text}, {"Oprettelsesdato", Int64.Type}, {"Startdato", Int64.Type}, {"Slutdato", Int64.Type}, {"Startår", Int64.Type}, {"AfdelingKode", type text}, {"ForretningsomraadeKode", type text}, {"IGA_metode", type text}, {"Kontraktsum", Int64.Type}, {"Oprindeligt_kostbudget", Int64.Type}, {"DQ_StartEfterSlut", type text}, {"DQ_ManglerProjektleder", type text}, {"DQ_KundenavnAfviger", type text}, {"DQ_IngenPoster", type text}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Oprettelsesdato", "Startår", "AfdelingKode", "ForretningsomraadeKode", "IGA_metode", "Kontraktsum", "Oprindeligt_kostbudget"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+

@@ -1,0 +1,92 @@
+/// Finansbudget pr. konto, afdeling og forretningsområde.
+table Fakta_Finansbudget_guld
+	lineageTag: ea44f0a2-5999-4540-94f4-92a4efc7e935
+
+	column Løbenr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1583ad7e-fc3a-4cbf-881a-61adb209695e
+		summarizeBy: sum
+		sourceColumn: Løbenr
+
+		annotation SummarizationSetBy = Automatic
+
+	column DatoKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8f2d592e-1e69-483c-bfe3-e4ab61037cf8
+		summarizeBy: none
+		sourceColumn: DatoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Budgetdato som Excel-serienummer.
+	column Dato
+		dataType: int64
+		formatString: 0
+		lineageTag: e8e8b5d3-a39e-42a6-96f2-e87038e6f286
+		summarizeBy: sum
+		sourceColumn: Dato
+
+		annotation SummarizationSetBy = Automatic
+
+	column KontoNr
+		dataType: string
+		isHidden
+		lineageTag: 6fc6e695-3161-4848-ab57-b37614a19a6e
+		summarizeBy: none
+		sourceColumn: KontoNr
+
+		annotation SummarizationSetBy = Automatic
+
+	column AfdelingKode
+		dataType: string
+		isHidden
+		lineageTag: afb386ac-42f4-4d93-afc9-95cefc8b955c
+		summarizeBy: none
+		sourceColumn: AfdelingKode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForretningsomraadeKode
+		dataType: string
+		isHidden
+		lineageTag: cfd9d9f4-94e9-4682-b319-a7ac15d12d40
+		summarizeBy: none
+		sourceColumn: ForretningsomraadeKode
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beskrivelse af budgetlinjen.
+	column Beskrivelse
+		dataType: string
+		lineageTag: 5ff0dc65-4a98-41e4-a4a4-f9a9e020a13e
+		summarizeBy: none
+		sourceColumn: Beskrivelse
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Budgetbeløb i kroner.
+	column Beløb
+		dataType: int64
+		formatString: 0
+		lineageTag: a80a4d06-e0f0-4270-a278-3f2f7fe44fec
+		summarizeBy: sum
+		sourceColumn: Beløb
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fakta_Finansbudget_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Fakta_Finansbudget_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"Løbenr", Int64.Type}, {"Budgetnavn", type text}, {"DatoKey", Int64.Type}, {"Dato", Int64.Type}, {"KontoNr", type text}, {"AfdelingKode", type text}, {"ForretningsomraadeKode", type text}, {"Beskrivelse", type text}, {"Beløb", Int64.Type}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Budgetnavn"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+

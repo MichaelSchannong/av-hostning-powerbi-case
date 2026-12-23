@@ -1,0 +1,13 @@
+// ============================================================
+// Emne   : Salg
+// Mappe  : 02_Salg_Kost_Timer
+// Tabel  : Fakta_Sagspost_guld  (visningsmappe i modellen: "Salg")
+// Kontrol: Totalt 44.076.000 (2023: 10.725.000 · 2024: 11.639.000 · 2025: 9.060.000 · 2026: 12.652.000)
+// Bemærk : Salgsbeløb ligger kun på poster med Posttype = "Salg", så en ren SUM er korrekt.
+// ============================================================
+
+// Mål: Salg
+// Format: #,0
+// Beskrivelse: Samlet salgsbeløb fra sagsposter af typen Salg.
+Salg =
+    SUM ( 'Fakta_Sagspost_guld'[Salgsbeløb] )

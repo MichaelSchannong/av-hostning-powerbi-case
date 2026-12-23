@@ -1,0 +1,62 @@
+/// Konti fra regnskabets kontoplan. Bruges af finansposter og finansbudget.
+table Dim_Konto_guld
+	lineageTag: 0022acc5-05b8-4fb5-b32f-b0950669e3b5
+
+	/// Kontonummer i regnskabet.
+	column KontoNr
+		dataType: string
+		lineageTag: 6f8e1be5-20db-4914-ad8f-e6b5b9f0ca16
+		summarizeBy: none
+		sourceColumn: KontoNr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kontonavn eller regnskabsart.
+	column Regnskab
+		dataType: string
+		lineageTag: 069bf420-6436-4ef0-9fad-a892ff3bafeb
+		summarizeBy: none
+		sourceColumn: Regnskab
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Gruppe, som kontoen hører til.
+	column Kontogruppe
+		dataType: string
+		lineageTag: 1f961906-ecda-4127-b864-41a74ca7ab74
+		summarizeBy: none
+		sourceColumn: Kontogruppe
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Rapportlinje, som kontoen vises under.
+	column Rapportlinje
+		dataType: string
+		lineageTag: 93537b82-e734-4686-990a-427cf2b80c07
+		summarizeBy: none
+		sourceColumn: Rapportlinje
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sorteringsnummer for kontoen i rapporter.
+	column Sortering
+		dataType: int64
+		formatString: 0
+		lineageTag: cb6b4a1d-5c97-4f14-94c0-fc78b307c421
+		summarizeBy: sum
+		sourceColumn: Sortering
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Konto_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Dim_Konto_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"KontoNr", type text}, {"Kontonavn", type text}, {"Regnskab", type text}, {"Kontotype", type text}, {"Kontogruppe", type text}, {"Rapportlinje", type text}, {"ErProjektbidragKonto", type text}, {"Sortering", Int64.Type}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Kontonavn", "Kontotype", "ErProjektbidragKonto"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+

@@ -1,0 +1,64 @@
+/// Rækker i den indirekte pengestrømsopgørelse (side 5). Beløb regnes af målet PS Beløb.
+table 'PS Indirekte'
+	lineageTag: fc1bf58e-ab38-4366-adbb-18d68adbcb03
+
+	column Sort
+		dataType: int64
+		isHidden
+		lineageTag: 3c27a47a-4f2e-46ec-a8df-050a04b85552
+		summarizeBy: none
+		sourceColumn: [Sort]
+
+	column Nøgle
+		dataType: string
+		isHidden
+		lineageTag: 18232e7a-b847-4ec2-a8c9-e54290fc8806
+		summarizeBy: none
+		sourceColumn: [Nøgle]
+
+	/// Navn på rækken i den indirekte pengestrømsopgørelse.
+	column Linje
+		dataType: string
+		lineageTag: f0b2ba58-97f3-454e-abcb-f6cb2343691b
+		summarizeBy: none
+		sourceColumn: [Linje]
+		sortByColumn: Sort
+
+	column Kind
+		dataType: int64
+		isHidden
+		lineageTag: a819701d-328c-4192-9364-86eb34484283
+		summarizeBy: none
+		sourceColumn: [Kind]
+
+	partition 'PS Indirekte' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Sort", INTEGER, "Nøgle", STRING, "Linje", STRING, "Kind", INTEGER,
+				    {
+				        { 10, "A.000", "Driftsaktivitet", 0 },
+				        { 20, "A.001", "    Resultat efter skat", 1 },
+				        { 30, "A.005", "    Afskrivninger", 1 },
+				        { 40, "A.010", "    Ændring i debitorer", 1 },
+				        { 50, "A.011", "    Ændring i igangværende arbejder", 1 },
+				        { 60, "A.012", "    Ændring i forudbetalte omkostninger", 1 },
+				        { 70, "A.013", "    Ændring i kreditorer", 1 },
+				        { 80, "A.014", "    Ændring i moms", 1 },
+				        { 90, "A.015", "    Ændring i skyldig A-skat, pension og ATP", 1 },
+				        { 100, "A.016", "    Ændring i skyldig selskabsskat", 1 },
+				        { 110, "A.017", "    Ændring i forudfaktureret omsætning", 1 },
+				        { 120, "A.018", "    Ændring i skyldige omkostninger og hensættelser", 1 },
+				        { 130, "A.999", "Pengestrøm fra driftsaktivitet", 2 },
+				        { 140, "B.000", "Investeringsaktivitet", 0 },
+				        { 150, "B.030", "    Køb af anlægsaktiver", 1 },
+				        { 160, "B.999", "Pengestrøm fra investeringsaktivitet", 2 },
+				        { 170, "C.000", "Finansieringsaktivitet", 0 },
+				        { 180, "C.040", "    Selskabskapital", 1 },
+				        { 190, "C.041", "    Bankgæld", 1 },
+				        { 200, "C.042", "    Udbytte og øvrige egenkapitalbevægelser", 1 },
+				        { 210, "C.999", "Pengestrøm fra finansieringsaktivitet", 2 },
+				        { 220, "Z.000", "Periodens pengestrøm", 3 }
+				    }
+				)
+

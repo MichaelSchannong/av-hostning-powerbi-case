@@ -1,0 +1,132 @@
+/// Datodimension med én række pr. dag. Bruges til filtrering og periodisering på alle faktatabeller via DatoKey (yyyymmdd).
+table Dim_Dato_guld
+	lineageTag: f9a6fbff-a88c-41a6-b93f-bb4b3ffb05ab
+
+	column DatoKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 84a950ae-f3c0-45b9-8ea3-082fe5a4e27a
+		summarizeBy: none
+		sourceColumn: DatoKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Dato som Excel-serienummer (heltal). Matcher Kalender[DatoSerial].
+	column Dato
+		dataType: int64
+		formatString: 0
+		lineageTag: 04853b17-1448-43a8-afd4-ae2136b0e342
+		summarizeBy: sum
+		sourceColumn: Dato
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kalenderår.
+	column År
+		dataType: int64
+		formatString: 0
+		lineageTag: 7bb1343e-89ed-4f0d-b0e2-07d96981259e
+		summarizeBy: sum
+		sourceColumn: År
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Kvartal, fx Q1.
+	column Kvartal
+		dataType: string
+		lineageTag: 922f5d98-f5bf-4446-86a7-d019572ec301
+		summarizeBy: none
+		sourceColumn: Kvartal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// År og kvartal samlet, fx 2026 Q1.
+	column ÅrKvartal
+		dataType: string
+		lineageTag: ebdd0bb4-b7a3-45bf-a8e3-8a0b81b06ef2
+		summarizeBy: none
+		sourceColumn: ÅrKvartal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Månedsnummer (1-12).
+	column Månednr
+		dataType: int64
+		formatString: 0
+		lineageTag: f6276f0b-990d-4651-a122-d7d1d151502e
+		summarizeBy: sum
+		sourceColumn: Månednr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Månedsnavn, fx januar.
+	column Måned
+		dataType: string
+		lineageTag: 829297e7-36f6-4acb-9948-4c2bbaddba44
+		summarizeBy: none
+		sourceColumn: Måned
+		sortByColumn: Månednr
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Dato for den pågældende dag, vist som måned og år.
+	column ÅrMåned
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8e12e05f-fc44-45bb-99ec-a3b8289c2cd2
+		summarizeBy: none
+		sourceColumn: ÅrMåned
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Ugenummer.
+	column Uge
+		dataType: int64
+		formatString: 0
+		lineageTag: 17407161-39dc-415e-8eb0-c3d43c8f06cb
+		summarizeBy: sum
+		sourceColumn: Uge
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Angiver, om dagen er en weekenddag.
+	column ErWeekend
+		dataType: string
+		lineageTag: 8c535182-3e7c-45d2-b4fc-f4e5f4ebcc88
+		summarizeBy: none
+		sourceColumn: ErWeekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column UgeStart = [Dato] - MOD([Dato] - 2, 7)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 29ece2c0-3474-4dda-a82d-5ebaecc3c9e4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Beregnet periodetekst til visning, fx 2026-03 marts.
+	column Periode = IF ( ISBLANK ( Dim_Dato_guld[År] ), BLANK (), Dim_Dato_guld[År] & "-" & FORMAT ( Dim_Dato_guld[Månednr], "00" ) & " " & Dim_Dato_guld[Måned] )
+		dataType: string
+		lineageTag: ca24dd31-7390-4cbc-b63c-8c34953617cc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Dato_guld = m
+		mode: import
+		source =
+				let
+				  Kilde = Excel.Workbook(File.Contents("D:\Cluade_workspaces\Project_av_hostning\AV_Hostning_guld.xlsx"), null, true),
+				  #"Navigation 1" = Kilde{[Item = "Dim_Dato_guld", Kind = "Sheet"]}[Data],
+				  #"Hævede overskrifter" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Ændret kolonnetype" = Table.TransformColumnTypes(#"Hævede overskrifter", {{"DatoKey", Int64.Type}, {"Dato", Int64.Type}, {"År", Int64.Type}, {"Kvartal", type text}, {"ÅrKvartal", type text}, {"Månednr", Int64.Type}, {"Måned", type text}, {"ÅrMåned", type date}, {"Uge", Int64.Type}, {"Ugedag", type text}, {"ErWeekend", type text}, {"FørSkæringsdato", type text}}, "da"),
+				  #"Fjernede kolonner" = Table.RemoveColumns(#"Ændret kolonnetype", {"Ugedag", "FørSkæringsdato"}, MissingField.Ignore)
+				in
+				  #"Fjernede kolonner"
+

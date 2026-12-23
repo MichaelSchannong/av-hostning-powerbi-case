@@ -1,0 +1,125 @@
+// ============================================================
+// Diagnostik – skrivebeskyttede kontrolforespørgsler (kun EVALUATE, ændrer intet)
+// Mappe : 99_Diagnostik
+// Kør i: Power BI Desktop → DAX-forespørgselsvisning, DAX Studio eller via MCP.
+// Hver blok er selvstændig. Forventede værdier er fra 20-11-2026.
+// Tabelnavne står i enkelte anførselstegn – DQ_Log_guld kan DAX ikke se (se Model_oversigt).
+// ============================================================
+
+
+// ---- 1. Rækkeantal pr. tabel -------------------------------------------------
+// Forventet: Dato 1461 · Konto 56 · Afdeling 4 · Forretningsområde 4 · Kunde 23 · Kreditor 27 · Ressource 22 ·
+//            Sag 101 · Sagsopgave 600 · Plantype 4 · Sagspost 5036 · Sagsplan 581 · Finanspost 13973 ·
+//            Finansbudget 1776 · Debitorpost 2299 · Kreditorpost 2380 · Kalender 1461
+EVALUATE
+ROW (
+    "Kalender",       COUNTROWS ( 'Kalender' ),
+    "Dim_Dato",       COUNTROWS ( 'Dim_Dato_guld' ),
+    "Dim_Konto",      COUNTROWS ( 'Dim_Konto_guld' ),
+    "Dim_Afdeling",   COUNTROWS ( 'Dim_Afdeling_guld' ),
+    "Dim_Forretning", COUNTROWS ( 'Dim_Forretningsomraade_guld' ),
+    "Dim_Kunde",      COUNTROWS ( 'Dim_Kunde_guld' ),
+    "Dim_Kreditor",   COUNTROWS ( 'Dim_Kreditor_guld' ),
+    "Dim_Ressource",  COUNTROWS ( 'Dim_Ressource_guld' ),
+    "Dim_Sag",        COUNTROWS ( 'Dim_Sag_guld' ),
+    "Dim_Sagsopgave", COUNTROWS ( 'Dim_Sagsopgave_guld' ),
+    "Dim_Plantype",   COUNTROWS ( 'Dim_Plantype_guld' ),
+    "F_Sagspost",     COUNTROWS ( 'Fakta_Sagspost_guld' ),
+    "F_Sagsplan",     COUNTROWS ( 'Fakta_Sagsplan_guld' ),
+    "F_Finanspost",   COUNTROWS ( 'Fakta_Finanspost_guld' ),
+    "F_Finansbudget", COUNTROWS ( 'Fakta_Finansbudget_guld' ),
+    "F_Debitorpost",  COUNTROWS ( 'Fakta_Debitorpost_guld' ),
+    "F_Kreditorpost", COUNTROWS ( 'Fakta_Kreditorpost_guld' )
+)
+
+
+// ---- 2. Forældreløse rækker (fakta uden match i dimension) ------------------
+// Forventet: alle 0 (BLANK vises som tom = 0). Brug efter ændringer i nøgler/relationer.
+EVALUATE
+ROW (
+    "Finanspost uden konto",     COUNTROWS ( FILTER ( 'Fakta_Finanspost_guld',   ISBLANK ( RELATED ( 'Dim_Konto_guld'[Kontonavn] ) ) ) ),
+    "Finansbudget uden konto",   COUNTROWS ( FILTER ( 'Fakta_Finansbudget_guld', ISBLANK ( RELATED ( 'Dim_Konto_guld'[Kontonavn] ) ) ) ),
+    "Finanspost uden afdeling",  COUNTROWS ( FILTER ( 'Fakta_Finanspost_guld',   ISBLANK ( RELATED ( 'Dim_Afdeling_guld'[Afdeling] ) ) ) ),
+    "Sagspost uden afdeling",    COUNTROWS ( FILTER ( 'Fakta_Sagspost_guld',     ISBLANK ( RELATED ( 'Dim_Afdeling_guld'[Afdeling] ) ) ) ),
+    "Finanspost uden forr.omr.", COUNTROWS ( FILTER ( 'Fakta_Finanspost_guld',   ISBLANK ( RELATED ( 'Dim_Forretningsomraade_guld'[Forretningsområde] ) ) ) ),
+    "Sagsplan uden plantype",    COUNTROWS ( FILTER ( 'Fakta_Sagsplan_guld',     ISBLANK ( RELATED ( 'Dim_Plantype_guld'[Navn] ) ) ) )
+)
+
+
+// ---- 3. Kalenderen dækker modellen ------------------------------------------
+// Forventet: 20230101 → 20261231, 1461 dage, ingen huller (Dage = Unikke datoer).
+EVALUATE
+ROW (
+    "Første",         MIN ( 'Kalender'[DatoKey] ),
+    "Sidste",         MAX ( 'Kalender'[DatoKey] ),
+    "Dage",           COUNTROWS ( 'Kalender' ),
+    "Unikke datoer",  DISTINCTCOUNT ( 'Kalender'[Dato] ),
+    "Sagspost uden kalenderdag", COUNTROWS ( FILTER ( 'Fakta_Sagspost_guld', ISBLANK ( RELATED ( 'Kalender'[Dato] ) ) ) )
+)
+
+
+// ---- 4. Ultimoposter (årsafslutninger) ---------------------------------------
+// Forventet: Nej 13874 rækker (20230101–20260930) · Ja 99 rækker (20231231–20251231).
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fakta_Finanspost_guld'[ErUltimopost],
+    "Rækker", COUNTROWS ( 'Fakta_Finanspost_guld' ),
+    "Første", MIN ( 'Fakta_Finanspost_guld'[DatoKey] ),
+    "Sidste", MAX ( 'Fakta_Finanspost_guld'[DatoKey] )
+)
+
+
+// ---- 5. Afstemning af målinger pr. år ---------------------------------------
+// Forventet Salg: 2023 10.725.000 · 2024 11.639.000 · 2025 9.060.000 · 2026 12.652.000 (sum 44.076.000)
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Kalender'[År],
+    "Salg",             [Salg],
+    "Kost",             [Kost],
+    "Antal timer",      [Antal timer],
+    "Dækningsgrad",     [Dækningsgrad],
+    "Faktisk resultat", [Faktisk resultat],
+    "Budget resultat",  [Budget resultat]
+)
+ORDER BY 'Kalender'[År]
+
+
+// ---- 6. Projektbidrag-måling = kolonne (samme tal) --------------------------
+// Forventet: begge 19.221.555.
+EVALUATE
+ROW (
+    "Projektbidrag i alt (måling)", [Projektbidrag i alt],
+    "Projektbidrag (kolonne)",      SUM ( 'Fakta_Sagspost_guld'[Projektbidrag] )
+)
+
+
+// ---- 7. Budget til dato – hvor langt går bogføringen? -----------------------
+// Forventet: Sidste bogføringsdato = 20260930 · 2026: Faktisk 3.596.666 / Budget til dato 835.500.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Kalender'[År],
+    "Sidste bogføringsdato", [Sidste bogføringsdato],
+    "Faktisk resultat",      [Faktisk resultat],
+    "Budget resultat",       [Budget resultat],
+    "Budget til dato",       [Budget til dato],
+    "Afvigelse til dato",    [Afvigelse til dato]
+)
+ORDER BY 'Kalender'[År]
+
+
+// ---- 8. Resultat pr. rapportlinje, 2026 til dato ----------------------------
+// Forventet: Dækningsbidrag +4.000.156 · Kapacitetsomkostninger −166.548 · Afskrivninger −84.491 ·
+//            Finansielle poster +26.492 · Skat −1.014.444 (intet budget).
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Dim_Konto_guld'[Rapportlinje],
+    TREATAS ( { 2026 }, 'Kalender'[År] ),
+    "Faktisk",         [Faktisk resultat],
+    "Budget til dato", [Budget til dato],
+    "Afvigelse",       [Afvigelse til dato]
+)
+ORDER BY 'Dim_Konto_guld'[Rapportlinje]
+
+
+// ---- 9. Liste over alle målinger og kolonner i modellen ---------------------
+EVALUATE SELECTCOLUMNS ( INFO.MEASURES (), "Måling", [Name], "Mappe", [DisplayFolder], "Format", [FormatString] )

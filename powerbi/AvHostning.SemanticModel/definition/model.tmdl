@@ -1,0 +1,45 @@
+model Model
+	culture: da-DK
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: da-DK
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Dim_Dato_guld","Dim_Konto_guld","Dim_Afdeling_guld","Dim_Forretningsomraade_guld","Dim_Kunde_guld","Dim_Kreditor_guld","Dim_Ressource_guld","Dim_Sag_guld","Dim_Sagsopgave_guld","Dim_Plantype_guld","Fakta_Sagspost_guld","Fakta_Sagsplan_guld","Fakta_Finanspost_guld","Fakta_Finansbudget_guld","Fakta_Debitorpost_guld","Fakta_Kreditorpost_guld"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table Dim_Dato_guld
+ref table Dim_Konto_guld
+ref table Dim_Afdeling_guld
+ref table Dim_Forretningsomraade_guld
+ref table Dim_Kunde_guld
+ref table Dim_Kreditor_guld
+ref table Dim_Ressource_guld
+ref table Dim_Sag_guld
+ref table Dim_Sagsopgave_guld
+ref table Dim_Plantype_guld
+ref table Fakta_Sagspost_guld
+ref table Fakta_Sagsplan_guld
+ref table Fakta_Finanspost_guld
+ref table Fakta_Finansbudget_guld
+ref table Fakta_Debitorpost_guld
+ref table Fakta_Kreditorpost_guld
+ref table Prisliste
+ref table Resultatopstilling
+ref table 'Forecast 2026'
+ref table 'PS Direkte'
+ref table 'PS Indirekte'
+ref table 'Debitor forfald'
+ref table 'Kreditor forfald'
+ref table 'Datakvalitet kontroller'
+ref table Projektposter
+ref table _Measures
+ref table Kalender
+
+ref cultureInfo da-DK
+
